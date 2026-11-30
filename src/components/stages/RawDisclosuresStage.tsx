@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Company, QuarterData, DisclosureSource, AuditedMetric } from '../../types/financial';
 import { formatNumber, formatCurrency, formatPercentRaw } from '../../utils/formatters';
+import { validAnnualSpan } from '../../utils/researchPrices';
 import {
   ShieldCheck,
   ExternalLink,
@@ -17,6 +18,9 @@ import {
 
 export interface CustomBaseOverride {
   periodLabel: string;
+  periodKind?: 'annual' | 'ttm';
+  start?: string;
+  end?: string;
   deliveries: number;
   asp: number;
   totalRevenue: number;
@@ -36,6 +40,9 @@ type ViewMode = 'absolute' | 'yoy' | 'qoq';
 
 interface OverrideFormState {
   periodLabel: string;
+  periodKind: 'annual' | 'ttm';
+  start: string;
+  end: string;
   deliveries: string;
   asp: string;
   totalRevenue: string;
@@ -124,6 +131,9 @@ function loadOverrideFromStorage(companyId: string): CustomBaseOverride | null {
     ) {
       return {
         periodLabel: parsed.periodLabel,
+        periodKind: parsed.periodKind,
+        start: parsed.start,
+        end: parsed.end,
         deliveries,
         asp,
         totalRevenue,
@@ -144,12 +154,12 @@ function buildInitialOverrideDraft(
   if (overrideProp) {
     return { ...overrideProp };
   }
-  const stored = loadOverrideFromStorage(companyId);
+  const stored = overrideProp === undefined ? loadOverrideFromStorage(companyId) : null;
   if (stored) {
     return stored;
   }
   return {
-    periodLabel: '2026-Q1 TTM 快报',
+    periodLabel: '',
     deliveries: fy25.deliveries.value,
     asp: fy25.asp.value,
     totalRevenue: fy25.totalRevenue.value,
@@ -160,6 +170,9 @@ function buildInitialOverrideDraft(
 function toFormState(draft: CustomBaseOverride): OverrideFormState {
   return {
     periodLabel: draft.periodLabel,
+    periodKind: draft.periodKind ?? 'annual',
+    start: draft.start ?? '',
+    end: draft.end ?? '',
     deliveries: String(draft.deliveries),
     asp: String(draft.asp),
     totalRevenue: String(draft.totalRevenue),
@@ -333,6 +346,10 @@ export const RawDisclosuresStage: React.FC<RawDisclosuresStageProps> = ({
     const asp = Number(formState.asp);
     const totalRevenue = Number(formState.totalRevenue);
     const grossMargin = Number(formState.grossMargin);
+    if (!validAnnualSpan(formState.start, formState.end)) {
+      setFeedback({ type: 'error', text: '请输入完整年度或滚动十二个月的起止日。单季流量不能直接用于全年估值。' });
+      return;
+    }
 
     if (
       !Number.isFinite(deliveries) || deliveries <= 0 ||
@@ -348,17 +365,19 @@ export const RawDisclosuresStage: React.FC<RawDisclosuresStageProps> = ({
     }
 
     const normalized: CustomBaseOverride = {
-      periodLabel: formState.periodLabel.trim() || '2026-Q1 TTM 快报',
+      periodLabel: formState.periodLabel.trim() || `${formState.periodKind === 'annual' ? '自定义年度' : '自定义 TTM'} · ${formState.end}`,
+      periodKind: formState.periodKind,
+      start: formState.start,
+      end: formState.end,
       deliveries,
       asp,
       totalRevenue,
       grossMargin: Number(grossMargin.toFixed(2))
     };
 
-    try {
-      window.localStorage.setItem(getOverrideStorageKey(company.id), JSON.stringify(normalized));
-    } catch {
-      // Ignore storage quota errors
+    if (!onApplyBaseOverride) {
+      try { window.localStorage.setItem(getOverrideStorageKey(company.id), JSON.stringify(normalized)); }
+      catch { setFeedback({ type: 'error', text: '浏览器未能保存自定义基准。' }); return; }
     }
 
     setLocalActiveOverride(normalized);
@@ -371,14 +390,13 @@ export const RawDisclosuresStage: React.FC<RawDisclosuresStageProps> = ({
   };
 
   const handleResetOverride = () => {
-    try {
-      window.localStorage.removeItem(getOverrideStorageKey(company.id));
-    } catch {
-      // Ignore storage removal errors
+    if (!onApplyBaseOverride) {
+      try { window.localStorage.removeItem(getOverrideStorageKey(company.id)); }
+      catch { setFeedback({ type: 'error', text: '浏览器未能清除自定义基准。' }); return; }
     }
 
     const defaultDraft: CustomBaseOverride = {
-      periodLabel: '2026-Q1 TTM 快报',
+      periodLabel: '',
       deliveries: fy25.deliveries.value,
       asp: fy25.asp.value,
       totalRevenue: fy25.totalRevenue.value,
@@ -390,7 +408,7 @@ export const RawDisclosuresStage: React.FC<RawDisclosuresStageProps> = ({
     onApplyBaseOverride?.(null);
     setFeedback({
       type: 'success',
-      text: `已清除本地覆盖，恢复 ${fy25.periodLabel} 官方审计年报基准。`
+      text: `已清除本地覆盖，恢复 ${fy25.periodLabel} 本地年报记录（待核验）。`
     });
   };
 
@@ -477,10 +495,10 @@ export const RawDisclosuresStage: React.FC<RawDisclosuresStageProps> = ({
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800/60">
-              阶段 01 ｜ 原始披露审计数据库 (V4.0 扩充至 2025 全年)
+              阶段 01 ｜ 披露数据工作台（逐字段核验） (V4.0 扩充至 2025 全年)
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-400 border border-emerald-800/40">
-              <CheckCircle2 className="w-3 h-3" /> 12季度+3年度审计核准 (2023Q1 - 2025FY)
+              <CheckCircle2 className="w-3 h-3" /> 历史记录待逐字段核验 (2023–2025)
             </span>
             <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
               行业: {company.industry}
@@ -552,7 +570,7 @@ export const RawDisclosuresStage: React.FC<RawDisclosuresStageProps> = ({
             {fy25.totalRevenue.disclosure.accessionNumber}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
-            披露日期: {fy25.totalRevenue.disclosure.filingDate} · 已完成勾稽核验
+            披露日期 {fy25.totalRevenue.disclosure.filingDate} · 按字段查看来源和核验状态
           </div>
         </div>
 
@@ -620,10 +638,10 @@ export const RawDisclosuresStage: React.FC<RawDisclosuresStageProps> = ({
             </div>
             <div>
               <div className="text-sm font-bold text-slate-100 flex items-center gap-2 flex-wrap">
-                <span>⚡ 在线录入最新季报/业绩快报基准 &amp; SEC XBRL 标准科目映射检视器</span>
+                <span>录入年度或 TTM 情景基准</span>
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                录入最新季报/TTM快报即时覆盖全站 DCF 与逆向估值基准期，并核验 {isSec ? 'SEC EDGAR US-GAAP' : '巨潮 CAS'} 标准 XBRL 分类标签映射
+                按完整年度或连续四个财季填写流量。净债务和股数仍沿用所选的披露基准。
               </p>
             </div>
           </div>
@@ -687,9 +705,19 @@ export const RawDisclosuresStage: React.FC<RawDisclosuresStageProps> = ({
                     type="text"
                     value={formState.periodLabel}
                     onChange={(e) => handleFieldChange('periodLabel', e.target.value)}
-                    placeholder="2026-Q1 TTM 快报"
+                    placeholder="例如：截至 2025-09-30 的滚动十二个月"
                     className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:outline-none text-xs font-mono text-slate-100"
                   />
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <label className="wb-control">流量期间<select aria-label="流量期间" value={formState.periodKind}
+                    onChange={event => handleFieldChange('periodKind', event.target.value)}>
+                    <option value="annual">完整财年</option><option value="ttm">滚动十二个月</option>
+                  </select></label>
+                  <label className="wb-control">流量起日<input aria-label="流量起日" type="date" value={formState.start}
+                    onChange={event => handleFieldChange('start', event.target.value)} /></label>
+                  <label className="wb-control">流量止日<input aria-label="流量止日" type="date" value={formState.end}
+                    onChange={event => handleFieldChange('end', event.target.value)} /></label>
                 </div>
 
                 {/* 4 Quantitative Drivers */}
@@ -702,7 +730,7 @@ export const RawDisclosuresStage: React.FC<RawDisclosuresStageProps> = ({
                           <label className="text-[11px] text-slate-300 font-medium truncate" title={field.label}>
                             {field.label}
                           </label>
-                          {field.key === 'totalRevenue' && (
+                          {field.key === 'totalRevenue' && company.id === 'tsla' && (
                             <button
                               type="button"
                               onClick={handleEstimateRevenueFromDrivers}
@@ -760,7 +788,7 @@ export const RawDisclosuresStage: React.FC<RawDisclosuresStageProps> = ({
                   className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-                  <span>恢复官方审计年报基准</span>
+                  <span>恢复本地年报记录（待核验）</span>
                 </button>
               </div>
             </div>

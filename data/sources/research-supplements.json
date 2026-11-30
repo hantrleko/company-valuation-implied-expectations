@@ -1,0 +1,334 @@
+{
+  "acceptedAt": {
+    "0001045810-24-000029": "2024-02-21T21:36:57Z",
+    "0001045810-25-000023": "2025-02-26T21:48:33Z",
+    "0001045810-26-000021": "2026-02-25T21:42:19Z"
+  },
+  "stockFields": {
+    "0001045810-25-000116": {
+      "sharesOutstanding": {
+        "value": 24388,
+        "line": "Condensed Consolidated Statements of Shareholders’ Equity · Common Stock Outstanding · Shares"
+      },
+      "debtCurrent": {
+        "value": 0,
+        "line": "Note 10 Debt · all carrying amount classified as long-term; no current amount"
+      }
+    },
+    "0001045810-25-000209": {
+      "sharesOutstanding": {
+        "value": 24347,
+        "line": "Condensed Consolidated Statements of Shareholders’ Equity · Common Stock Outstanding · Shares"
+      },
+      "debtCurrent": {
+        "value": 0,
+        "line": "Note 10 Debt · all carrying amount classified as long-term; no current amount"
+      }
+    },
+    "0001045810-25-000230": {
+      "sharesOutstanding": {
+        "value": 24305,
+        "line": "Condensed Consolidated Statements of Shareholders’ Equity · Common Stock Outstanding · Shares"
+      }
+    },
+    "0001045810-26-000021": {
+      "shortTermInvestments": {
+        "value": 51951,
+        "line": "Balance Sheets · Marketable debt securities 39,065 + marketable equity securities 12,886"
+      }
+    },
+    "0001045810-26-000052": {
+      "sharesOutstanding": {
+        "value": 24221,
+        "line": "Condensed Consolidated Statements of Shareholders’ Equity · Common Stock Outstanding · Shares"
+      },
+      "shortTermInvestments": {
+        "value": 67335,
+        "line": "Condensed Balance Sheets · Marketable debt securities 37,098 + marketable equity securities 30,237"
+      }
+    },
+    "0001045810-26-000075": {
+      "sharesOutstanding": {
+        "value": 24147,
+        "line": "Condensed Consolidated Statements of Shareholders’ Equity · Common Stock Outstanding · Shares",
+        "inlineFactIds": ["f-198", "f-261"],
+        "sourceHash": "d5bc914d20a7e4c1b3c3b2417747647d0643cb06926cb84ae4d49d4ec030b750"
+      },
+      "shortTermInvestments": {
+        "value": 76926,
+        "line": "Condensed Balance Sheets · Marketable debt securities 34,143 + marketable equity securities 42,783"
+      }
+    }
+  },
+  "quarterlyReleases": [
+    {
+      "companyId": "nvda",
+      "fiscalYear": 2027,
+      "quarter": 3,
+      "start": "2026-07-27",
+      "end": "2026-10-25",
+      "form": "8-K earnings release",
+      "filed": "2026-11-17",
+      "acceptedAt": "2026-11-17T21:20:51Z",
+      "accession": "0001045810-26-000088",
+      "shareBasis": "post-June-2024-split",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm",
+      "incomeUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm",
+      "reconciliation": {
+        "start": "2026-01-26",
+        "reported": {
+          "totalRevenue": 293681,
+          "costOfGoodsSold": 73705,
+          "operatingProfit": 194791,
+          "operatingCashFlow": 122675,
+          "capex": 8856
+        }
+      },
+      "fields": {
+        "totalRevenue": {
+          "value": 115844,
+          "line": "Exhibit 99.1 · GAAP consolidated statements of income, Revenue"
+        },
+        "costOfGoodsSold": {
+          "value": 29168,
+          "line": "Exhibit 99.1 · GAAP consolidated statements of income, Cost of revenue"
+        },
+        "operatingProfit": {
+          "value": 77520,
+          "line": "Exhibit 99.1 · GAAP operating income"
+        },
+        "operatingCashFlow": {
+          "value": 48253,
+          "line": "Supplemental financial information · net cash provided by operating activities, three months"
+        },
+        "capex": {
+          "value": 4422,
+          "line": "Supplemental financial information · purchases related to property and equipment and intangible assets, three months"
+        },
+        "cashAndEquivalents": {
+          "value": 29089,
+          "line": "Condensed Balance Sheets · cash and cash equivalents"
+        },
+        "shortTermInvestments": {
+          "value": 68642,
+          "line": "Condensed Balance Sheets · marketable debt 24,423 + marketable equity 44,219"
+        },
+        "debtCurrent": {
+          "value": 0,
+          "line": "Condensed Balance Sheets · short-term debt"
+        },
+        "debtNoncurrent": {
+          "value": 32371,
+          "line": "Condensed Balance Sheets · long-term debt"
+        },
+        "accountsReceivable": {
+          "value": 81033,
+          "line": "Condensed Balance Sheets · accounts receivable, net"
+        },
+        "inventory": {
+          "value": 39724,
+          "line": "Condensed Balance Sheets · inventories"
+        },
+        "accountsPayable": {
+          "value": 21074,
+          "line": "Condensed Balance Sheets · accounts payable"
+        }
+      }
+    }
+  ],
+  "segments": {
+    "0001628280-25-003063:2024": {
+      "section": "合并损益表 · 营业收入与成本",
+      "items": [
+        {
+          "id": "vehicle-sale",
+          "name": "汽车销售",
+          "revenue": 72480,
+          "historicalGrossMargin": 0.1463852097130243,
+          "driver": "volume-price"
+        },
+        {
+          "id": "vehicle-lease",
+          "name": "汽车租赁",
+          "revenue": 1827,
+          "historicalGrossMargin": 0.45101258894362345,
+          "driver": "revenue"
+        },
+        {
+          "id": "credits",
+          "name": "汽车监管积分",
+          "revenue": 2763,
+          "historicalGrossMargin": 1,
+          "driver": "revenue"
+        },
+        {
+          "id": "energy",
+          "name": "能源发电及储能",
+          "revenue": 10086,
+          "historicalGrossMargin": 0.26174895895300415,
+          "driver": "revenue"
+        },
+        {
+          "id": "services",
+          "name": "服务及其他",
+          "revenue": 10534,
+          "historicalGrossMargin": 0.058192519460793624,
+          "driver": "revenue"
+        }
+      ]
+    },
+    "0001628280-26-003952:2025": {
+      "section": "合并损益表 · 营业收入与成本",
+      "items": [
+        {
+          "id": "vehicle-sale",
+          "name": "汽车销售",
+          "revenue": 65821,
+          "historicalGrossMargin": 0.14515124352410325,
+          "driver": "volume-price"
+        },
+        {
+          "id": "vehicle-lease",
+          "name": "汽车租赁",
+          "revenue": 1712,
+          "historicalGrossMargin": 0.47546728971962615,
+          "driver": "revenue"
+        },
+        {
+          "id": "credits",
+          "name": "汽车监管积分",
+          "revenue": 1993,
+          "historicalGrossMargin": 1,
+          "driver": "revenue"
+        },
+        {
+          "id": "energy",
+          "name": "能源发电及储能",
+          "revenue": 12771,
+          "historicalGrossMargin": 0.29770573956620466,
+          "driver": "revenue"
+        },
+        {
+          "id": "services",
+          "name": "服务及其他",
+          "revenue": 12530,
+          "historicalGrossMargin": 0.07430167597765364,
+          "driver": "revenue"
+        }
+      ]
+    },
+    "0001045810-24-000029:2024": {
+      "section": "Reportable Segments · Revenue by Reportable Segments",
+      "items": [
+        {
+          "id": "compute-networking",
+          "name": "计算与网络",
+          "revenue": 47405,
+          "driver": "revenue"
+        },
+        {
+          "id": "graphics",
+          "name": "图形",
+          "revenue": 13517,
+          "driver": "revenue"
+        }
+      ]
+    },
+    "0001045810-25-000023:2024": {
+      "section": "Reportable Segments · Revenue by Reportable Segments",
+      "items": [
+        {
+          "id": "compute-networking",
+          "name": "计算与网络",
+          "revenue": 47405,
+          "driver": "revenue"
+        },
+        {
+          "id": "graphics",
+          "name": "图形",
+          "revenue": 13517,
+          "driver": "revenue"
+        }
+      ]
+    },
+    "0001045810-25-000023:2025": {
+      "section": "Reportable Segments · Revenue by Reportable Segments",
+      "items": [
+        {
+          "id": "compute-networking",
+          "name": "计算与网络",
+          "revenue": 116193,
+          "driver": "revenue"
+        },
+        {
+          "id": "graphics",
+          "name": "图形",
+          "revenue": 14304,
+          "driver": "revenue"
+        }
+      ]
+    },
+    "0001045810-26-000021:2026": {
+      "section": "Reportable Segments · Revenue by Reportable Segments",
+      "items": [
+        {
+          "id": "compute-networking",
+          "name": "计算与网络",
+          "revenue": 193479,
+          "driver": "revenue"
+        },
+        {
+          "id": "graphics",
+          "name": "图形",
+          "revenue": 22459,
+          "driver": "revenue"
+        }
+      ]
+    }
+  },
+  "historyQuotes": [
+    {
+      "companyId": "nvda",
+      "sessionDate": "2024-02-21",
+      "observedAt": "2024-02-21T21:00:00Z",
+      "price": 674.72,
+      "shareBasis": "pre-June-2024-split",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1114446/000111444624000963/tc8807719i_0fwp.htm"
+    },
+    {
+      "companyId": "nvda",
+      "sessionDate": "2024-02-22",
+      "observedAt": "2024-02-22T21:00:00Z",
+      "price": 785.38,
+      "shareBasis": "pre-June-2024-split",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/831001/000095010324002741/dp207322_424b2-us2473244d.htm"
+    },
+    {
+      "companyId": "nvda",
+      "sessionDate": "2025-02-26",
+      "observedAt": "2025-02-26T21:00:00Z",
+      "price": 131.28,
+      "shareBasis": "post-June-2024-split",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025018789/ea0232640-01_424b2.htm"
+    },
+    {
+      "companyId": "nvda",
+      "sessionDate": "2025-02-27",
+      "observedAt": "2025-02-27T21:00:00Z",
+      "price": 120.15,
+      "shareBasis": "post-June-2024-split",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/831001/000095010325002803/dp225740_424b2-us2549978.htm"
+    }
+  ],
+  "disclosureEvents": [
+    {
+      "companyId": "nvda",
+      "title": "FY2024 业绩稿",
+      "form": "8-K",
+      "date": "2024-02-21",
+      "acceptedAt": "2024-02-21T21:22:09Z",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/0001045810-24-000028-index.htm",
+      "note": "业绩稿先于 10-K，完整年度基准以 10-K 所覆盖的来源为准。"
+    }
+  ]
+}

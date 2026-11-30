@@ -1,0 +1,50 @@
+{
+  "tsla": {
+    "retrievedOn": "2026-11-30",
+    "facts": {
+      "path": "tsla-companyfacts.json",
+      "sha256": "c951e0ae2402dd8cf8f39319928adccc4196b997941fe40b0d4d6b8060802db1"
+    },
+    "submissions": {
+      "path": "tsla-submissions.json",
+      "sha256": "53460bc0cd14afb1280e43073cab03dbfdc8612759ed8c646351aac53eb41656"
+    },
+    "updates": []
+  },
+  "nvda": {
+    "retrievedOn": "2026-11-30",
+    "facts": {
+      "path": "nvda-companyfacts.json",
+      "sha256": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff"
+    },
+    "submissions": {
+      "path": "nvda-submissions.json",
+      "sha256": "7c07b0a81346ce337884f26d353cd752ad7db6b380e980f73f7c60297a51ad63"
+    },
+    "updates": []
+  },
+  "amd": {
+    "retrievedOn": "2026-11-30",
+    "facts": {
+      "path": "amd-companyfacts.json",
+      "sha256": "dcde3491321ccee802ee64ede0c7253ea4f7e4708709122b685ba2a1d7488be8"
+    },
+    "submissions": {
+      "path": "amd-submissions.json",
+      "sha256": "cc6d9d458727b9f0d2a4927bf0fe5ed577593cb7c2694a4c03551b91963df5e4"
+    },
+    "updates": []
+  },
+  "avgo": {
+    "retrievedOn": "2026-11-30",
+    "facts": {
+      "path": "avgo-companyfacts.json",
+      "sha256": "3bdb6644c12addf1e63c4dc861008d7804fbf3d3f5aa6eb9b97f72c0e89a7adf"
+    },
+    "submissions": {
+      "path": "avgo-submissions.json",
+      "sha256": "41ec85346d2b5ffbd8358ab2d3ef9400598660be94281edacf784da984097866"
+    },
+    "updates": []
+  }
+}

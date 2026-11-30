@@ -1,0 +1,56 @@
+{
+  "tsla": {
+    "ticker": "TSLA",
+    "cik": "0001318605",
+    "fiscalYearEndMonth": 12
+  },
+  "nvda": {
+    "ticker": "NVDA",
+    "cik": "0001045810",
+    "fiscalYearEndMonth": 1,
+    "shareSplit": {
+      "effectiveDate": "2024-06-10",
+      "ratio": 10,
+      "before": "pre-June-2024-split",
+      "after": "post-June-2024-split",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000113/q1fy25pr.htm"
+    },
+    "shortTermInvestmentComponents": ["DebtSecuritiesCurrent", "EquitySecuritiesFvNi"],
+    "commonShareClassAxes": ["us-gaap:StatementEquityComponentsAxis", "us-gaap:StatementClassOfStockAxis"],
+    "commonShareClassMember": "us-gaap:CommonStockMember"
+  },
+  "amd": {
+    "ticker": "AMD",
+    "cik": "0000002488",
+    "fiscalYearEndMonth": 12,
+    "defaultToTrailing": true,
+    "flowTags": {
+      "costOfGoodsSold": ["CostOfGoodsAndServicesSold"],
+      "operatingCashFlow": ["NetCashProvidedByUsedInOperatingActivitiesContinuingOperations", "NetCashProvidedByUsedInOperatingActivities"]
+    },
+    "stockTags": {
+      "debtCurrent": ["DebtCurrent", "LongTermDebtCurrent", "ShortTermBorrowings"]
+    },
+    "limitations": ["经营现金流和资本开支采用持续经营范围。"]
+  },
+  "avgo": {
+    "ticker": "AVGO",
+    "cik": "0001730168",
+    "fiscalYearEndMonth": 11,
+    "defaultToTrailing": true,
+    "shareSplit": {
+      "effectiveDate": "2024-07-15",
+      "ratio": 10,
+      "before": "pre-July-2024-split",
+      "after": "post-July-2024-split",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016824000077/avgo-20240612.htm"
+    },
+    "stockTags": {
+      "debtCurrent": ["DebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "LongTermDebtCurrent"],
+      "debtNoncurrent": ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"]
+    },
+    "currentAssetsWithoutSeparateInvestments": ["CashAndCashEquivalentsAtCarryingValue", "AccountsReceivableNetCurrent", "InventoryNet", "OtherAssetsCurrent"],
+    "debtIncludesFinanceLeases": true,
+    "limitations": ["部分账面借款已含融资租赁，净债务桥只计一次。现金中已包含的证券只计算一次。"]
+  }
+}

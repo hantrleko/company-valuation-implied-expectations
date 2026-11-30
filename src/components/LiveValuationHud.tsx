@@ -98,7 +98,7 @@ export const LiveValuationHud: React.FC<LiveValuationHudProps> = ({
           {/* Live Quote Status Badge */}
           <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 font-mono text-[10px]">
             <span className={`w-1.5 h-1.5 rounded-full ${isLiveConnected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`}></span>
-            <span className="text-slate-300">{isLiveConnected ? '实时直连' : '收盘快照'}</span>
+            <span className="text-slate-300">{isLiveConnected ? '报价接入（时点待核验）' : '收盘快照'}</span>
             <span className="text-slate-500 hidden sm:inline">· {liveQuoteTimestamp}</span>
           </div>
 
@@ -115,7 +115,7 @@ export const LiveValuationHud: React.FC<LiveValuationHudProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <span>实时价</span>
+              <span>报价</span>
               <span className="text-[10px] opacity-90">{company.currencySymbol}{company.currentStockPrice}</span>
             </button>
 
@@ -131,7 +131,7 @@ export const LiveValuationHud: React.FC<LiveValuationHudProps> = ({
               }`}
               title="2024年报披露日历史基准价"
             >
-              <span>24年报日</span>
+              <span>旧价格假设</span>
               <span className="text-[10px] opacity-85">{company.currencySymbol}{company.filingBenchmarkPrice || 138.5}</span>
             </button>
 
@@ -195,7 +195,7 @@ export const LiveValuationHud: React.FC<LiveValuationHudProps> = ({
               }`}
             >
               <Layers className="w-3 h-3" />
-              <span>2025最新财报基准</span>
+              <span>FY2025基准</span>
             </button>
             <button
               onClick={() => onSelectBasePeriodMode('2024-FY')}
@@ -205,7 +205,7 @@ export const LiveValuationHud: React.FC<LiveValuationHudProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <span>2024历史基准</span>
+              <span>FY2024基准</span>
             </button>
           </div>
 
@@ -260,7 +260,7 @@ export const LiveValuationHud: React.FC<LiveValuationHudProps> = ({
           <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
             <Flame className="w-3.5 h-3.5 text-purple-400" />
             <span className="text-slate-400">MICAP:</span>
-            <span className="text-purple-300 font-bold">{impliedCapYears}年</span>
+            <span className="text-purple-300 font-bold">{Number.isFinite(impliedCapYears) ? `${impliedCapYears}年` : '未启用'}</span>
           </div>
         </div>
 

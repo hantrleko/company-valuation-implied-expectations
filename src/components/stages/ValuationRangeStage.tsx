@@ -1,6 +1,6 @@
 import React from 'react';
 import { Company, ValuationOutput, ForecastInputs } from '../../types/financial';
-import { calculateForwardDCF } from '../../utils/dcfSolver';
+import { calculateBaseDCF } from '../../utils/dcfSolver';
 import { COMPANY_SEGMENTS } from '../../data/v4InstitutionalData';
 import { formatNumber, formatCurrency, formatPercent } from '../../utils/formatters';
 import { DollarSign, ShieldCheck, Scale, ArrowUpRight, ArrowDownRight, Layers, BarChart3, Activity, Compass, Flame, PieChart } from 'lucide-react';
@@ -24,24 +24,32 @@ export const ValuationRangeStage: React.FC<ValuationRangeStageProps> = ({
 }) => {
   const isUndervalued = valuation.marginOfSafety > 0;
   const mc = valuation.monteCarlo;
+  const estimate = (changes: Partial<ForecastInputs>) => calculateBaseDCF(
+    baseDeliveries, baseAsp, baseRevenue, { ...inputs, ...changes },
+    company.netDebt, company.sharesOutstanding, company.currentStockPrice
+  ).valuePerShare;
+  const waccFloor = (inputs.wacc + inputs.terminalGrowthRate) / 2;
 
   // Valuation Football Field data
   // 1. Steady State per share
-  const steadyStatePerShare = Number(((valuation.steadyStateValue - valuation.netDebt) / company.sharesOutstanding).toFixed(2));
+  const steadyStatePerShare = Number(((valuation.steadyStateValue) / company.sharesOutstanding).toFixed(2));
   
   // 2. Scenario Range: Bear to Bull
-  const scenarioLow = valuation.bearPrice;
-  const scenarioHigh = valuation.bullPrice;
+  const scenarioLow = Math.min(valuation.bearPrice, valuation.bullPrice);
+  const scenarioHigh = Math.max(valuation.bearPrice, valuation.bullPrice);
 
   // 3. Monte Carlo P10 to P90
   const mcLow = mc.p10Price;
   const mcHigh = mc.p90Price;
 
   // 4. Sensitivity Range: WACC +1% / g -0.5% (low) to WACC -1% / g +0.5% (high)
-  const lowWaccInputs = { ...inputs, wacc: inputs.wacc + 0.01, terminalGrowthRate: Math.max(inputs.terminalGrowthRate - 0.005, 0.015) };
-  const highWaccInputs = { ...inputs, wacc: Math.max(inputs.wacc - 0.01, 0.06), terminalGrowthRate: inputs.terminalGrowthRate + 0.005 };
-  const sensLowVal = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, lowWaccInputs, company.netDebt, company.sharesOutstanding, company.currentStockPrice).valuePerShare;
-  const sensHighVal = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, highWaccInputs, company.netDebt, company.sharesOutstanding, company.currentStockPrice).valuePerShare;
+  const downside = estimate({ wacc: inputs.wacc + .01, terminalGrowthRate: Math.max(0, inputs.terminalGrowthRate - .005) });
+  const lowerWacc = Math.max(inputs.wacc - .01, waccFloor);
+  const growthCeiling = Math.min(lowerWacc, inputs.terminalRoic ?? .15);
+  const higherGrowth = Math.min(inputs.terminalGrowthRate + .005, (inputs.terminalGrowthRate + growthCeiling) / 2);
+  const upside = estimate({ wacc: lowerWacc, terminalGrowthRate: higherGrowth });
+  const sensLowVal = Math.min(downside, upside);
+  const sensHighVal = Math.max(downside, upside);
 
   // Min and Max for football field scaling
   const fieldMin = Math.min(steadyStatePerShare * 0.9, scenarioLow, mcLow, sensLowVal, company.currentStockPrice * 0.6);
@@ -56,28 +64,30 @@ export const ValuationRangeStage: React.FC<ValuationRangeStageProps> = ({
   // Tornado Sensitivity Data: Impact of +/- 10% change in key variables on Value Per Share
   const baseFair = valuation.valuePerShare;
   
-  // Volume +10% / -10%
-  const valVolUp = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, { ...inputs, volumeGrowthYears1to5: inputs.volumeGrowthYears1to5 * 1.15 }, company.netDebt, company.sharesOutstanding, company.currentStockPrice).valuePerShare;
-  const valVolDown = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, { ...inputs, volumeGrowthYears1to5: inputs.volumeGrowthYears1to5 * 0.85 }, company.netDebt, company.sharesOutstanding, company.currentStockPrice).valuePerShare;
+  const growth = inputs.volumeGrowthYears1to5;
+  const growthStep = Math.abs(growth) * .15;
+  const valVolUp = estimate({ volumeGrowthYears1to5: growth + growthStep });
+  const valVolDown = estimate({ volumeGrowthYears1to5: Math.max((growth - 1) / 2, growth - growthStep) });
 
   // Margin +200bps / -200bps
-  const valMarginUp = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, { ...inputs, targetGrossMargin: inputs.targetGrossMargin + 0.02 }, company.netDebt, company.sharesOutstanding, company.currentStockPrice).valuePerShare;
-  const valMarginDown = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, { ...inputs, targetGrossMargin: inputs.targetGrossMargin - 0.02 }, company.netDebt, company.sharesOutstanding, company.currentStockPrice).valuePerShare;
+  const valMarginUp = estimate({ targetGrossMargin: Math.min(1, inputs.targetGrossMargin + .02) });
+  const valMarginDown = estimate({ targetGrossMargin: Math.max(0, inputs.targetGrossMargin - .02) });
 
   // WACC -50bps / +50bps
-  const valWaccDown = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, { ...inputs, wacc: inputs.wacc - 0.005 }, company.netDebt, company.sharesOutstanding, company.currentStockPrice).valuePerShare;
-  const valWaccUp = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, { ...inputs, wacc: inputs.wacc + 0.005 }, company.netDebt, company.sharesOutstanding, company.currentStockPrice).valuePerShare;
+  const valWaccDown = estimate({ wacc: Math.max(waccFloor, inputs.wacc - .005) });
+  const valWaccUp = estimate({ wacc: inputs.wacc + .005 });
 
   // CapEx -200bps / +200bps
-  const valCapexDown = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, { ...inputs, capexRatioOfRevenue: Math.max(inputs.capexRatioOfRevenue - 0.02, 0.01) }, company.netDebt, company.sharesOutstanding, company.currentStockPrice).valuePerShare;
-  const valCapexUp = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, { ...inputs, capexRatioOfRevenue: inputs.capexRatioOfRevenue + 0.02 }, company.netDebt, company.sharesOutstanding, company.currentStockPrice).valuePerShare;
+  const valCapexDown = estimate({ capexRatioOfRevenue: Math.max(inputs.capexRatioOfRevenue - .02, 0) });
+  const valCapexUp = estimate({ capexRatioOfRevenue: inputs.capexRatioOfRevenue + .02 });
 
   const tornadoList = [
     { name: '未来5年出货/交付增速 (CAGR ±15%)', low: valVolDown, high: valVolUp, swing: Math.abs(valVolUp - valVolDown) },
     { name: '稳态销售毛利率 (Target Margin ±200bps)', low: valMarginDown, high: valMarginUp, swing: Math.abs(valMarginUp - valMarginDown) },
     { name: '加权平均资本成本 (WACC ±50bps)', low: valWaccUp, high: valWaccDown, swing: Math.abs(valWaccDown - valWaccUp) },
     { name: '资本开支强度 (CapEx/Sales ±200bps)', low: valCapexUp, high: valCapexDown, swing: Math.abs(valCapexDown - valCapexUp) }
-  ].sort((a, b) => b.swing - a.swing);
+  ].map(row => ({ ...row, low: Math.min(row.low, row.high), high: Math.max(row.low, row.high) }))
+    .sort((a, b) => b.swing - a.swing);
 
   return (
     <div className="space-y-6 animate-fadeIn">
@@ -227,7 +237,7 @@ export const ValuationRangeStage: React.FC<ValuationRangeStageProps> = ({
           {/* Bar 4: Sensitivity Extreme Range */}
           <div className="p-3 rounded-xl bg-slate-950 border border-slate-850">
             <div className="flex justify-between text-xs mb-1.5">
-              <span className="text-slate-300 font-semibold">4. 宏观敏感性极值区间 (WACC ±100bps ｜ 永续增长 g ±50bps)</span>
+              <span className="text-slate-300 font-semibold">4. 宏观敏感性区间 (WACC 最多 ±100bps ｜ 永续增长 g 最多 ±50bps)</span>
               <span className="font-mono text-amber-300">${sensLowVal} ~ ${sensHighVal}</span>
             </div>
             <div className="relative w-full h-4 bg-slate-900 rounded-md overflow-hidden">

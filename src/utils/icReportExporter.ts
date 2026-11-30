@@ -33,6 +33,7 @@ export function buildScenarioDeepLinkUrl(
 }
 
 export function generateDynamicIcBriefMarkdown(params: {
+  scenarioUrl?: string;
   company: Company;
   basePeriodMode: BasePeriodMode;
   baseQuarter: QuarterData;
@@ -75,7 +76,7 @@ export function generateDynamicIcBriefMarkdown(params: {
       : 20;
   const multipleExpansionPct = totalReturnPct - fundamentalGrowthPct;
 
-  const deepLink = buildScenarioDeepLinkUrl(
+  const deepLink = params.scenarioUrl || buildScenarioDeepLinkUrl(
     company,
     basePeriodMode,
     priceMode,
@@ -97,18 +98,18 @@ export function generateDynamicIcBriefMarkdown(params: {
     .map((f) => {
       const key = `${f.targetPeriod}__${f.metric}`;
       const autoRec = AUTO_RECONCILED_2025_LEDGER[key];
-      const actual = f.actualValue || autoRec?.actualValue || '已披露核验';
-      const status = f.status && f.status !== 'pending' ? f.status : autoRec?.status || 'hit';
-      const statusLabel = status === 'hit' ? '✓ 命中 (HIT)' : status === 'miss' ? '△ 偏离 (MISS)' : '✗ 证伪';
+      const actual = f.actualValue || autoRec?.actualValue || '待核验';
+      const status: string = f.status && f.status !== 'pending' ? f.status : autoRec?.status || 'pending';
+      const statusLabel = status === 'pending' ? '待核验（历史模板）' : status === 'hit' ? '✓ 命中 (HIT)' : status === 'miss' ? '△ 偏离 (MISS)' : '✗ 证伪';
       return `| ${f.targetPeriod} | ${f.metric} | ${f.ourPrediction} | ${f.consensusEstimate} | **${actual}** | **${statusLabel}** |`;
     })
     .join('\n');
 
-  return `# [${company.ticker}] ${company.chineseName} 机构投决会 (IC) 动态推演与预期差备忘录 (V4.0)
+  return `> 验证版：历史基准与证券股数未完成逐项核验；所有估值为假设实验，模板内容不构成实证业绩。\n\n# [${company.ticker}] ${company.chineseName} 机构投决会 (IC) 动态推演与预期差备忘录 (V4.0)
 
-> **生成引擎**：Eugene Finance 公司经营、估值与市场隐含预期实验室 V4.0  
-> **投决评级**：**${memo.recommendation}** ｜ **研究周期**：${memo.targetHorizon}  
-> **二维时空锚点**：价格模式 = \`${priceMode === 'live' ? '实时市价' : priceMode === 'filing' ? '年报基准价' : '自定义推演价'}\` (${company.currencySymbol}${company.currentStockPrice}) × 财报基准期 = \`${basePeriodMode}\` (基准营收 ${company.currencySymbol}${formatNumber(baseQuarter.totalRevenue.value)}M)  
+> **生成引擎**：Eugene Finance 公司经营、估值与市场隐含预期实验室 V4.0
+> **投决评级**：**未启用（会计口径复核未完成）** ｜ **研究周期**：${memo.targetHorizon}
+> **二维时空锚点**：价格模式 = \`${priceMode === 'live' ? '接入报价（时点待核验）' : priceMode === 'filing' ? '年报基准价' : '自定义推演价'}\` (${company.currencySymbol}${company.currentStockPrice}) × 财报基准期 = \`${basePeriodMode}\` (基准营收 ${company.currencySymbol}${formatNumber(baseQuarter.totalRevenue.value)}M)
 > **沙盘复现深链**：${deepLink}
 
 ---
@@ -158,7 +159,7 @@ ${segmentLines}
 
 - **当前市值 (${formatCurrency(company.marketCap, company.currencySymbol)}M) 隐含未来 5 年复合增速门槛**：**${formatPercent(impliedGrowth)}** (对比当前沙盘假设 ${formatPercent(inputs.volumeGrowthYears1to5)}，预期差 = **${impliedGrowth - inputs.volumeGrowthYears1to5 >= 0 ? '+' : ''}${((impliedGrowth - inputs.volumeGrowthYears1to5) * 100).toFixed(1)}%**)
 - **固定共识增速下隐含稳态毛利率底线**：**${formatPercent(impliedMargin)}**
-- **市场隐含超额竞争优势期 (MICAP)**：**${impliedCapYears} 年** (市场定价假设公司在未来 ${impliedCapYears} 年内维持 $\\text{ROIC} > \\text{WACC}$)
+- **市场隐含超额竞争优势期 (MICAP)**：**${Number.isFinite(impliedCapYears) ? impliedCapYears : '未启用'} 年** (市场定价假设公司在未来 ${Number.isFinite(impliedCapYears) ? impliedCapYears : '未启用'} 年内维持 $\\text{ROIC} > \\text{WACC}$)
 
 ---
 
@@ -185,5 +186,5 @@ export function downloadDynamicIcBrief(filename: string, content: string): void 
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

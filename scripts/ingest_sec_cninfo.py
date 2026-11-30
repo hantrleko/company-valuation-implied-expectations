@@ -55,8 +55,10 @@ def main():
         us_gaap = facts.get('facts', {}).get('us-gaap', {})
         print(f"Disclosed GAAP Fact Categories: {len(us_gaap.keys())}")
     else:
-        print(f"[Simulation] Using audited verified local structured dataset in src/data/raw/.")
-    print("Ingestion verification check passed.")
+        print(f"[Simulation] Local dataset remains UNVERIFIED in src/data/raw/.")
+    print("Fetch only: no field-level verification performed.")
+    if not facts:
+        sys.exit(1)
 
 if __name__ == '__main__':
     main()

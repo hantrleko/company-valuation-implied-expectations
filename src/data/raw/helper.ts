@@ -22,7 +22,8 @@ export function createAudited<T>(
       lineItem,
       reportedCurrency: currency,
       quote,
-      verified: true
+      verified: false,
+      evidenceKind: /Derived|Calculated/.test(lineItem + quote) ? 'derived' : 'unverified'
     }
   };
 }

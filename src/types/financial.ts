@@ -1,5 +1,5 @@
 export type IndustryId = 'ev-mobility' | 'semiconductors';
-export type BasePeriodMode = '2024-FY' | '2025-FY';
+export type BasePeriodMode = `${number}-FY` | `TTM:${string}`;
 
 export interface SegmentDriver {
   id: string;
@@ -32,7 +32,7 @@ export interface ExpectationBacktestPoint {
 }
 
 export interface DisclosureSource {
-  filingType: '10-K' | '10-Q' | '20-F' | '6-K' | 'A股年度报告' | 'A股半年度报告' | 'A股季度报告' | '港股业绩公告';
+  filingType: '8-K' | '公司业绩公告' | '10-K' | '10-Q' | '20-F' | '6-K' | 'A股年度报告' | 'A股半年度报告' | 'A股季度报告' | '港股业绩公告';
   filingDate: string;
   accessionNumber: string; // SEC Accession Number or Cninfo Announcement ID
   secOrCninfoUrl: string;
@@ -41,6 +41,8 @@ export interface DisclosureSource {
   reportedCurrency: 'USD' | 'RMB' | 'EUR' | 'NTD';
   quote: string;
   verified: boolean;
+  evidenceKind?: 'reported' | 'derived' | 'assumption' | 'unverified';
+  verifiedAt?: string;
 }
 
 export interface AuditedMetric<T = number> {
@@ -160,6 +162,13 @@ export interface ReconstructedFinancials {
 }
 
 export interface ForecastInputs {
+  baseYear?: number;
+  elapsedYears?: number;
+  depreciationRatioOfRevenue?: number;
+  terminalRoic?: number;
+  revenueModel?: 'consolidated';
+  segmentAnchors?: { growth: number; laterGrowth: number; margin: number };
+  segments?: { id: string; share: number; growth: number; margin: number; laterGrowth?: number; driver?: 'volume-price' | 'revenue' }[];
   volumeGrowthYears1to5: number; // e.g. 0.20 (20% CAGR)
   volumeGrowthYears6to10: number; // e.g. 0.08 (8% CAGR)
   aspGrowthYearly: number; // e.g. -0.02 (-2% annual ASP decline)
@@ -181,6 +190,7 @@ export interface ForecastInputs {
 }
 
 export interface ForecastYear {
+  segments?: { id: string; revenue: number; grossProfit: number }[];
   year: number; // 1 to 10
   calendarYear: number; // e.g. 2025, 2026...
   deliveries: number;
@@ -194,6 +204,7 @@ export interface ForecastYear {
   capex: number;
   deltaNwc: number;
   fcff: number;
+  remainingFraction: number;
   discountFactor: number;
   pvFcff: number;
   fadedRoic?: number;
@@ -228,6 +239,8 @@ export interface ValuationOutput {
   valuePerShare: number;
   currentPrice: number;
   marginOfSafety: number; // (ValuePerShare - CurrentPrice) / CurrentPrice
+  upsideToBase: number;
+  discountToBase: number | null;
   
   // Probability-weighted expected valuation
   expectedValuePerShare: number;
@@ -274,6 +287,10 @@ export interface ImpliedExpectations {
 }
 
 export interface VerifiableForecast {
+  createdAt?: string;
+  schemaVersion?: number;
+  frozenPrediction?: { prediction: string; threshold: string; targetPeriod: string; metric: string };
+  statusHistory?: { at: string; status: string }[];
   id?: string;
   targetPeriod: string; // e.g. "2025 Q1" or "2025 全年"
   metric: string;

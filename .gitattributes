@@ -1,0 +1,4 @@
+# Preserve the bytes referenced by SEC source checksums across Git checkouts.
+data/sources/*-companyfacts.json -text
+data/sources/*-submissions.json -text
+data/sources/updates/** -text

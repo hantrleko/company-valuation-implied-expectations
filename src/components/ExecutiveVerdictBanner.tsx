@@ -46,8 +46,8 @@ interface VerdictClassification {
 function classifyVerdict(marginOfSafety: number): VerdictClassification {
   if (marginOfSafety > 0.08) {
     return {
-      label: '🟢 低估击球区 (安全边际充足)',
-      summary: '现价隐含预期偏保守，DCF概率加权估值具备明确安全边际',
+      label: '模型值高于输入价格（数据待核验）',
+      summary: '当前仅反映输入假设与模型差额；基准数据尚未完成核验，不形成投资评级',
       badgeClass: 'bg-emerald-950/80 text-emerald-300 border-emerald-500/50 shadow-[0_0_16px_rgba(16,185,129,0.2)]',
       containerBorderClass: 'border-emerald-700/40',
       headerGradientClass: 'from-emerald-950/45 via-slate-900/95 to-slate-950',
@@ -56,8 +56,8 @@ function classifyVerdict(marginOfSafety: number): VerdictClassification {
   }
   if (marginOfSafety >= -0.08) {
     return {
-      label: '⚖️ 定价合理均衡区',
-      summary: '当前股价与模型内生公允值基本匹配，回报主要取决于业绩兑现节奏',
+      label: '模型值接近输入价格（数据待核验）',
+      summary: '当前仅反映输入假设与模型差额；基准数据尚未完成核验，不形成投资评级',
       badgeClass: 'bg-amber-950/80 text-amber-300 border-amber-500/50 shadow-[0_0_16px_rgba(245,158,11,0.16)]',
       containerBorderClass: 'border-amber-700/40',
       headerGradientClass: 'from-amber-950/35 via-slate-900/95 to-slate-950',
@@ -65,8 +65,8 @@ function classifyVerdict(marginOfSafety: number): VerdictClassification {
     };
   }
   return {
-    label: '🔴 预期拥挤区 (需警惕估值消化)',
-    summary: '当前股价隐含较激进的长期增长或远期期权假设，下行容错空间偏窄',
+    label: '模型值低于输入价格（数据待核验）',
+    summary: '当前仅反映输入假设与模型差额；基准数据尚未完成核验，不形成投资评级',
     badgeClass: 'bg-rose-950/80 text-rose-300 border-rose-500/50 shadow-[0_0_16px_rgba(244,63,94,0.2)]',
     containerBorderClass: 'border-rose-700/40',
     headerGradientClass: 'from-rose-950/45 via-slate-900/95 to-slate-950',
@@ -104,7 +104,7 @@ export const ExecutiveVerdictBanner: React.FC<ExecutiveVerdictBannerProps> = ({
       : 0;
 
   const growthGap = impliedGrowth - inputs.volumeGrowthYears1to5;
-  const growthGapPctPoints = (Math.abs(growthGap) * 100).toFixed(1);
+  const growthGapPctPoints = Number.isFinite(growthGap) ? (Math.abs(growthGap) * 100).toFixed(1) : '无有效解';
   const growthComparisonText =
     Math.abs(growthGap) < 0.005
       ? '市场隐含增速与当前模型假设基本一致'
@@ -112,7 +112,7 @@ export const ExecutiveVerdictBanner: React.FC<ExecutiveVerdictBannerProps> = ({
       ? `市场隐含预期高于模型假设 +${growthGapPctPoints} pct`
       : `市场隐含增速低于模型假设 ${growthGapPctPoints} pct`;
 
-  const capYearsLabel = Number.isFinite(impliedCapYears) ? `${impliedCapYears.toFixed(1)}年` : '-';
+  const capYearsLabel = Number.isFinite(impliedCapYears) ? `${impliedCapYears.toFixed(1)}年` : '未启用';
   const primaryCatalyst = memo.thesis?.catalysts?.[0] || '暂无预设催化事件，可在研报工作台补充跟踪节点。';
   const variantPerception = memo.thesis?.variantPerception || '暂无非共识判断描述，请打开研报工作台编辑个人投研逻辑。';
   const primaryKill = memo.killConditions?.[0];
@@ -205,7 +205,7 @@ export const ExecutiveVerdictBanner: React.FC<ExecutiveVerdictBannerProps> = ({
                   {formatSignedPercent(marginOfSafety)}
                 </span>
                 <span className="text-[11px] text-slate-400">
-                  P{valuation.monteCarlo?.percentileCurrentPrice ?? '-'} 分位 · 研报建议: {memo.recommendation}
+                  P{valuation.monteCarlo?.percentileCurrentPrice ?? '-'} 分位 · 研报建议: {'未启用（历史模板待复核）'}
                 </span>
               </div>
             </div>

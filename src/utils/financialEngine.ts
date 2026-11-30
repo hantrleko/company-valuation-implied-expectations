@@ -13,6 +13,8 @@ export function reconstructFinancials(
     excludeCreditsAndSubsidies: false
   };
 
+  const annualFactor = q.isAnnual ? 1 : 4;
+  const periodDays = q.isAnnual ? 365 : 90;
   let ebit = q.operatingProfit.value;
 
   // 1. Exclude regulatory credits / non-recurring subsidies if enabled
@@ -29,7 +31,7 @@ export function reconstructFinancials(
 
   // Base Invested Capital approximation
   const baseIc = Math.max(nwc + q.capex.value * 3.5, 100);
-  const rawRoic = baseIc > 0 ? (rawNopat * 4) / baseIc : 0;
+  const rawRoic = baseIc > 0 ? (rawNopat * annualFactor) / baseIc : 0;
 
   // 2. R&D Capitalization adjustments
   let adjustedNopat = rawNopat;
@@ -49,9 +51,9 @@ export function reconstructFinancials(
     adjustedIc = Math.round(baseIc + capitalizedRdAsset);
   }
 
-  const roic = adjustedIc > 0 ? (adjustedNopat * 4) / adjustedIc : 0; // Annualized
+  const roic = adjustedIc > 0 ? (adjustedNopat * annualFactor) / adjustedIc : 0; // Annualized
   const nopatMargin = revenue > 0 ? adjustedNopat / revenue : 0;
-  const capitalTurnover = adjustedIc > 0 ? (revenue * 4) / adjustedIc : 0;
+  const capitalTurnover = adjustedIc > 0 ? (revenue * annualFactor) / adjustedIc : 0;
 
   // Free Cash Flow to Firm = NOPAT + D&A - CapEx - Delta NWC
   const da = q.depreciationAmortization.value;
@@ -61,8 +63,8 @@ export function reconstructFinancials(
   const fcff = adjustedNopat + da - capex - deltaNwc;
 
   // Cash Conversion Cycle (days) = DSO + DIO - DPO
-  const dailyRev = revenue > 0 ? revenue / 90 : 1;
-  const dailyCogs = q.costOfGoodsSold.value > 0 ? q.costOfGoodsSold.value / 90 : 1;
+  const dailyRev = revenue > 0 ? revenue / periodDays : 1;
+  const dailyCogs = q.costOfGoodsSold.value > 0 ? q.costOfGoodsSold.value / periodDays : 1;
   const dso = ar / dailyRev;
   const dio = inv / dailyCogs;
   const dpo = ap / dailyCogs;

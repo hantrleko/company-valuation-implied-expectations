@@ -1,111 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-// Test Forward DCF, Reverse DCF, Monte Carlo, and MICAP
-function calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, inputs, netDebt, sharesOutstanding, currentPrice) {
-  let prevDeliveries = baseDeliveries;
-  let prevAsp = baseAsp;
-  let prevRevenue = baseRevenue;
-  let pvExplicitFcff = 0;
-  const forecastYears = [];
-
-  for (let t = 1; t <= 10; t++) {
-    const volumeGrowth = t <= 5 ? inputs.volumeGrowthYears1to5 : inputs.volumeGrowthYears6to10;
-    const deliveries = Math.round(prevDeliveries * (1 + volumeGrowth));
-    const asp = Math.round(prevAsp * (1 + inputs.aspGrowthYearly));
-    const revenue = Math.round(baseRevenue * (deliveries / baseDeliveries) * (asp / baseAsp));
-    const grossProfit = Math.round(revenue * inputs.targetGrossMargin);
-    const opex = Math.round(revenue * (inputs.rdRatioOfRevenue + inputs.sgaRatioOfRevenue));
-    const ebit = grossProfit - opex;
-    const nopat = ebit > 0 ? Math.round(ebit * (1 - inputs.taxRate)) : ebit;
-    const capex = Math.round(revenue * inputs.capexRatioOfRevenue);
-    const deltaNwc = Math.round((revenue - prevRevenue) * inputs.deltaNwcRatioOfRevenue);
-    const fcff = nopat + capex * 0.85 - capex - deltaNwc;
-
-    const discountFactor = 1 / Math.pow(1 + inputs.wacc, t);
-    const pvFcff = Math.round(fcff * discountFactor);
-    pvExplicitFcff += pvFcff;
-
-    forecastYears.push({ year: t, deliveries, revenue, fcff, pvFcff });
-    prevDeliveries = deliveries;
-    prevAsp = asp;
-    prevRevenue = revenue;
-  }
-
-  const lastYear = forecastYears[9];
-  const terminalYearFcff = Math.round(lastYear.fcff * (1 + inputs.terminalGrowthRate));
-  const denominator = Math.max(inputs.wacc - inputs.terminalGrowthRate, 0.01);
-  const terminalValue = Math.round(terminalYearFcff / denominator);
-  const terminalDiscountFactor = 1 / Math.pow(1 + inputs.wacc, 10);
-  const pvTerminalValue = Math.round(terminalValue * terminalDiscountFactor);
-
-  const enterpriseValue = pvExplicitFcff + pvTerminalValue;
-  const equityValue = enterpriseValue - netDebt;
-  const valuePerShare = Number((equityValue / sharesOutstanding).toFixed(2));
-
-  return { enterpriseValue, equityValue, valuePerShare, pvExplicitFcff, pvTerminalValue };
-}
-
-function solveImpliedGrowthRate(targetEquityValue, baseDeliveries, baseAsp, baseRevenue, inputs, netDebt, sharesOutstanding, currentPrice) {
-  let low = -0.30;
-  let high = 1.00;
-  let bestG = 0.10;
-
-  for (let iter = 0; iter < 40; iter++) {
-    const mid = (low + high) / 2;
-    const testInputs = { ...inputs, volumeGrowthYears1to5: mid, volumeGrowthYears6to10: mid * 0.4 };
-    const val = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, testInputs, netDebt, sharesOutstanding, currentPrice);
-    
-    if (Math.abs(val.equityValue - targetEquityValue) < 100) {
-      return Number(mid.toFixed(4));
-    }
-    if (val.equityValue < targetEquityValue) {
-      low = mid;
-    } else {
-      high = mid;
-    }
-    bestG = mid;
-  }
-  return Number(bestG.toFixed(4));
-}
-
-function solveImpliedCapYears(targetEV, baseNopat, baseIc, wacc) {
-  const roic0 = baseIc > 0 ? baseNopat / baseIc : wacc * 1.5;
-  let lowN = 1.0;
-  let highN = 25.0;
-  let bestN = 7.0;
-
-  for (let iter = 0; iter < 30; iter++) {
-    const midN = (lowN + highN) / 2;
-    let evEstimate = 0;
-    const maxT = 20;
-
-    for (let t = 1; t <= maxT; t++) {
-      let roicT = wacc;
-      if (t <= midN) {
-        roicT = roic0 - (t / midN) * (roic0 - wacc);
-      }
-      const nopatT = baseNopat * Math.pow(1.04, Math.min(t, midN));
-      const reinvestmentT = roicT > 0 ? (nopatT * 0.04) / roicT : 0;
-      const fcffT = nopatT - reinvestmentT;
-      evEstimate += fcffT / Math.pow(1 + wacc, t);
-    }
-    const terminalNopat = baseNopat * Math.pow(1.04, midN);
-    evEstimate += (terminalNopat / wacc) / Math.pow(1 + wacc, maxT);
-
-    if (Math.abs(evEstimate - targetEV) < 100) {
-      bestN = midN;
-      break;
-    }
-    if (evEstimate < targetEV) {
-      lowN = midN;
-    } else {
-      highN = midN;
-    }
-    bestN = midN;
-  }
-  return Number(bestN.toFixed(1));
-}
+// NOTE (fix): these tests now import the real production implementation from
+// src/utils/dcfSolver.ts instead of a hand-duplicated copy of the formulas.
+// Running via `tsx --test` (see package.json) strips TypeScript types at
+// runtime without a separate build step, so this file can import the .ts
+// source directly. This guarantees a change to dcfSolver.ts is actually
+// exercised by these tests instead of silently passing against a stale copy.
+import { calculateForwardDCF, solveImpliedGrowthRate, solveImpliedCapYears } from '../src/utils/dcfSolver.ts';
 
 test('DCF & Reverse DCF v3.0 Solver Unit Tests', async (t) => {
   const baseDeliveries = 1800000;
@@ -126,7 +28,8 @@ test('DCF & Reverse DCF v3.0 Solver Unit Tests', async (t) => {
     deltaNwcRatioOfRevenue: 0.015,
     terminalGrowthRate: 0.025,
     wacc: 0.088,
-    taxRate: 0.12
+    taxRate: 0.12,
+    scenarioWeights: { bull: 0.20, base: 0.55, bear: 0.25 }
   };
 
   await t.test('Forward DCF calculates positive Enterprise & Equity value', () => {
@@ -138,10 +41,10 @@ test('DCF & Reverse DCF v3.0 Solver Unit Tests', async (t) => {
   await t.test('Reverse DCF Solver converges to match target market cap within 1%', () => {
     const targetEquityValue = 790230;
     const impliedG = solveImpliedGrowthRate(targetEquityValue, baseDeliveries, baseAsp, baseRevenue, testInputs, netDebt, sharesOutstanding, currentPrice);
-    
+
     const verifyInputs = { ...testInputs, volumeGrowthYears1to5: impliedG, volumeGrowthYears6to10: impliedG * 0.4 };
     const verifyRes = calculateForwardDCF(baseDeliveries, baseAsp, baseRevenue, verifyInputs, netDebt, sharesOutstanding, currentPrice);
-    
+
     const diffPct = Math.abs(verifyRes.equityValue - targetEquityValue) / targetEquityValue;
     assert.ok(diffPct < 0.01, `Convergence failed: diff ${diffPct}`);
   });
@@ -151,7 +54,7 @@ test('DCF & Reverse DCF v3.0 Solver Unit Tests', async (t) => {
     const baseNopat = 8800;
     const baseIc = 45000;
     const wacc = 0.088;
-    const capYears = solveImpliedCapYears(targetEV, baseNopat, baseIc, wacc);
+    const { capYears } = solveImpliedCapYears(targetEV, baseNopat, baseIc, wacc);
     assert.ok(capYears >= 1 && capYears <= 25, `CAP Years out of reasonable bound: ${capYears}`);
   });
 
@@ -192,4 +95,112 @@ test('DCF & Reverse DCF v3.0 Solver Unit Tests', async (t) => {
 
     assert.ok(y5BlendedMargin > currentBlendedMargin, 'High-margin second/third curves growing faster must expand blended gross margin');
   });
+});
+
+// Regression cases from the 2026-11-30 credibility review.
+const highMarginInputs = {
+  baseYear: 2025, volumeGrowthYears1to5: .25, volumeGrowthYears6to10: .10,
+  aspGrowthYearly: 0, targetGrossMargin: .745, rdRatioOfRevenue: .10,
+  sgaRatioOfRevenue: .03, capexRatioOfRevenue: .02, deltaNwcRatioOfRevenue: .02,
+  terminalGrowthRate: .03, wacc: .10, taxRate: .15,
+  scenarioWeights: { bull: .2, base: .55, bear: .25 }
+};
+const evaluatePilot = (overrides = {}) => calculateForwardDCF(9600, 19623, 209000,
+  { ...highMarginInputs, ...overrides }, -61700, 24490, 178.5);
+
+test('High-margin scenarios preserve bull > base > bear and MC is not clipped to 45%', () => {
+  const v = evaluatePilot();
+  assert.ok(v.bullPrice > v.basePrice && v.basePrice > v.bearPrice);
+  assert.ok(v.monteCarlo.p50Price > v.basePrice * .85);
+});
+test('Forecast years follow selected baseline', () => {
+  assert.equal(evaluatePilot().forecastYears[0].calendarYear, 2026);
+  assert.equal(evaluatePilot({ baseYear: 2024 }).forecastYears[9].calendarYear, 2034);
+});
+test('Unreachable equity target does not masquerade as 100% growth', () => {
+  const g = solveImpliedGrowthRate(1e12, 9600, 19623, 209000, highMarginInputs, -61700, 24490, 178.5);
+  assert.ok(Number.isNaN(g));
+});
+test('Invalid terminal discount assumptions are rejected', () => {
+  assert.throws(() => evaluatePilot({ wacc: .03 }), /WACC/);
+  assert.throws(() => evaluatePilot({ wacc: NaN }), /WACC/);
+});
+import { calculateBaseDCF, solveImpliedGrossMargin, validateForecastInputs } from '../src/utils/dcfSolver.ts';
+test('Imported assumptions must contain every required finite numeric field', () => {
+  const { capexRatioOfRevenue, ...missingCapex } = highMarginInputs;
+  assert.throws(() => validateForecastInputs(missingCapex), /finite numbers/);
+  assert.throws(() => validateForecastInputs({ ...highMarginInputs, rdRatioOfRevenue: '0.10' }), /finite numbers/);
+  assert.throws(() => validateForecastInputs({ ...highMarginInputs, segments: 'invalid' }), /segment assumptions/);
+});
+test('Deterministic chart projections share the full DCF cash flow path', () => {
+  const base = calculateBaseDCF(9600, 19623, 209000, highMarginInputs, -61700, 24490, 178.5);
+  const full = evaluatePilot();
+  assert.equal(base.valuePerShare, full.valuePerShare);
+  assert.equal(base.pvTerminalValue, full.pvTerminalValue);
+  assert.deepEqual(base.forecastYears, full.forecastYears);
+});
+test('Reverse margin supports high-margin businesses and round-trips', () => {
+  const target = evaluatePilot().equityValue;
+  const m = solveImpliedGrossMargin(target, 9600, 19623, 209000, highMarginInputs, -61700, 24490, 178.5);
+  assert.ok(Math.abs(m - .745) < .001);
+});
+import { HISTORICAL_DATA } from '../src/data/historicalData.ts';
+import { COMPANIES } from '../src/data/companies.ts';
+test('The workbench isolates USD ordinary-share issuers and preserves verified pilot fields', () => {
+  assert.deepEqual(COMPANIES.map(c => c.id), ['tsla', 'nvda', 'amd', 'avgo']);
+  assert.ok(COMPANIES.every(c => c.currency === 'USD' && c.market === 'NASDAQ'));
+  const tsla = HISTORICAL_DATA.tsla.find(q => q.period === '2025-Q1');
+  const nvda = HISTORICAL_DATA.nvda.find(q => q.period === '2025-Q1');
+  assert.equal(tsla.deliveries.value, 336681);
+  assert.equal(tsla.deliveries.disclosure.verified, true);
+  assert.equal(tsla.totalRevenue.disclosure.verified, false);
+  assert.equal(nvda.totalGrossMargin.value, 60.5);
+  assert.equal(nvda.totalGrossMargin.disclosure.verified, true);
+  assert.equal(nvda.totalRevenue.disclosure.verified, false);
+});
+
+import { getBaseline, createValuationContext } from '../src/utils/valuationContext.ts';
+import { parseScenario, scenarioUrl } from '../src/utils/scenarioState.ts';
+import { freezeForecast, reconcileForecast } from '../src/utils/forecastLedger.ts';
+
+test('Pinned annual facts respect fiscal dates, split basis and filing availability', () => {
+  const n=getBaseline('nvda',2025), t=getBaseline('tsla',2025);
+  assert.equal(n.periodEnd,'2025-01-26');
+  assert.equal(n.fields.totalRevenue.value,130497);
+  assert.equal(t.fields.totalRevenue.value,94827);
+  assert.equal(getBaseline('nvda',2024).fields.sharesOutstanding.value,24643);
+  const company=COMPANIES.find(c=>c.id==='nvda');
+  const q=HISTORICAL_DATA.nvda.find(q=>q.period==='2025-FY');
+  const ctx=createValuationContext(company,q,highMarginInputs,2025,{price:100,observedAt:null,fetchedAt:'2026-11-30',currency:'USD',source:'custom'},'2025-01-01');
+  assert.ok(ctx.warnings.some(w=>w.includes('LOOKAHEAD')));
+  assert.equal(ctx.company.marketCap,100*n.fields.sharesOutstanding.value);
+  assert.equal(ctx.investmentRatingEnabled,false);
+  if(ctx.growth.status==='solved') assert.ok(Math.abs(ctx.growth.residual)/ctx.company.marketCap<.001);
+});
+test('Full scenario round-trip preserves all assumptions and rejects malformed data', () => {
+  const state={version:2,companyId:'nvda',basePeriod:'2024-FY',price:123,inputs:{...highMarginInputs,depreciationRatioOfRevenue:.06,terminalRoic:.2},accounting:{capitalizeRD:true,rdAmortizationYears:5,excludeCreditsAndSubsidies:true},override:null};
+  const url=scenarioUrl(state,'http://localhost/');
+  assert.deepEqual(parseScenario(new URL(url).searchParams.get('scenario')),state);
+  assert.equal(parseScenario('{broken'),null);
+  assert.equal(parseScenario(JSON.stringify({...state,inputs:{...state.inputs,wacc:.01}})),null);
+});
+test('Segments and annual cash-flow bridge reconcile exactly', () => {
+  const v=evaluatePilot({segments:[{id:'a',share:.8,growth:.2,margin:.7},{id:'b',share:.2,growth:.4,margin:.8}]});
+  for(const y of v.forecastYears) {
+    assert.ok(Math.abs(y.segments.reduce((s,x)=>s+x.revenue,0)-y.revenue)<1e-6);
+    assert.ok(Math.abs(y.segments.reduce((s,x)=>s+x.grossProfit,0)-y.grossProfit)<1e-6);
+    assert.ok(Math.abs(y.nopat+y.depreciation-y.capex-y.deltaNwc-y.fcff)<1e-6);
+  }
+  const last=v.forecastYears[9];
+  assert.ok(Math.abs(v.terminalYearFcff-last.nopat*1.03*(1-.03/.15))<1e-6);
+});
+test('Frozen ledger keeps original predictions, rules and temporal eligibility', () => {
+  const e=freezeForecast({companyId:'tsla',metric:'Revenue',unit:'USD million',lower:90,upper:100,deadline:'2027-01-01T00:00:00Z'},'2026-11-30T00:00:00Z');
+  const hit=reconcileForecast(e,100,'https://example.com/source','2027-01-02T00:00:00Z','2027-01-03T00:00:00Z');
+  assert.equal(hit.assessment,'hit');assert.equal(e.actual,undefined);
+  const early=reconcileForecast(e,95,'https://example.com/source','2026-12-01T00:00:00Z','2027-01-03T00:00:00Z');
+  assert.equal(early.assessment,'ineligible');
+  const revision=freezeForecast({...e,revisionOf:e.id,lower:80},'2026-12-01T00:00:00Z');
+  assert.notEqual(revision.id,e.id);assert.equal(e.lower,90);assert.equal(revision.revisionOf,e.id);
+  assert.throws(()=>freezeForecast({...e,deadline:'2020-01-01'},'2026-11-30T00:00:00Z'));
 });

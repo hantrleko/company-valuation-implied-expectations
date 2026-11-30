@@ -1,0 +1,373 @@
+{
+  "stockFields": {
+    "0001730168-24-000139": {
+      "shortTermInvestments": {
+        "value": 0,
+        "evidenceKind": "assumption",
+        "line": "合并资产负债表 · 流动资产未单列短期投资。估值仅扣除已列报现金及现金等价物，额外短期投资抵扣计 0（模型处理）"
+      }
+    },
+    "0001730168-25-000021": {
+      "shortTermInvestments": {
+        "value": 0,
+        "evidenceKind": "assumption",
+        "line": "合并资产负债表 · 流动资产未单列短期投资。估值仅扣除已列报现金及现金等价物，额外短期投资抵扣计 0（模型处理）"
+      }
+    },
+    "0001730168-25-000064": {
+      "shortTermInvestments": {
+        "value": 0,
+        "evidenceKind": "assumption",
+        "line": "合并资产负债表 · 流动资产未单列短期投资。估值仅扣除已列报现金及现金等价物，额外短期投资抵扣计 0（模型处理）"
+      }
+    },
+    "0001730168-25-000098": {
+      "shortTermInvestments": {
+        "value": 0,
+        "evidenceKind": "assumption",
+        "line": "合并资产负债表 · 流动资产未单列短期投资。估值仅扣除已列报现金及现金等价物，额外短期投资抵扣计 0（模型处理）"
+      }
+    },
+    "0001730168-25-000121": {
+      "shortTermInvestments": {
+        "value": 0,
+        "evidenceKind": "assumption",
+        "line": "合并资产负债表 · 流动资产未单列短期投资。估值仅扣除已列报现金及现金等价物，额外短期投资抵扣计 0（模型处理）"
+      }
+    },
+    "0001730168-26-000016": {
+      "shortTermInvestments": {
+        "value": 0,
+        "evidenceKind": "assumption",
+        "line": "合并资产负债表 · 流动资产未单列短期投资。估值仅扣除已列报现金及现金等价物，额外短期投资抵扣计 0（模型处理）"
+      }
+    },
+    "0001730168-26-000054": {
+      "shortTermInvestments": {
+        "value": 0,
+        "evidenceKind": "assumption",
+        "line": "合并资产负债表 · 流动资产未单列短期投资。估值仅扣除已列报现金及现金等价物，额外短期投资抵扣计 0（模型处理）"
+      }
+    },
+    "0001730168-26-000080": {
+      "shortTermInvestments": {
+        "value": 0,
+        "evidenceKind": "assumption",
+        "line": "合并资产负债表 · 流动资产未单列短期投资。估值仅扣除已列报现金及现金等价物，额外短期投资抵扣计 0（模型处理）"
+      }
+    }
+  },
+  "quarterlyReleases": [
+    {
+      "companyId": "amd",
+      "fiscalYear": 2026,
+      "quarter": 3,
+      "start": "2026-06-28",
+      "end": "2026-09-26",
+      "form": "8-K earnings release",
+      "filed": "2026-11-03",
+      "acceptedAt": "2026-11-03T21:16:27Z",
+      "accession": "0000002488-26-000188",
+      "shareBasis": "as-filed",
+      "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm",
+      "incomeUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm",
+      "reconciliation": {
+        "start": "2025-12-28",
+        "reported": {
+          "totalRevenue": 35166,
+          "operatingProfit": 6298,
+          "operatingCashFlow": 6523
+        }
+      },
+      "missingFields": {
+        "sharesOutstanding": "Exhibit 99.1 未披露期末普通股股数。每股收益表内的加权股数不适用于期末估值。",
+        "financeLeaseLiabilities": "本业绩稿未披露融资租赁负债总额。"
+      },
+      "fields": {
+        "totalRevenue": {
+          "value": 13377,
+          "line": "Exhibit 99.1 · Consolidated Statements of Operations · GAAP net revenue"
+        },
+        "costOfGoodsSold": {
+          "value": 6167,
+          "line": "Exhibit 99.1 · Consolidated Statements of Operations · GAAP total cost of sales/revenue"
+        },
+        "operatingProfit": {
+          "value": 2832,
+          "line": "Exhibit 99.1 · Consolidated Statements of Operations · GAAP operating income"
+        },
+        "operatingCashFlow": {
+          "value": 1202,
+          "line": "Exhibit 99.1 · Consolidated Statements of Cash Flows · Net cash provided by operating activities of continuing operations, fiscal quarter"
+        },
+        "capex": {
+          "value": 648,
+          "line": "Exhibit 99.1 · Consolidated Statements of Cash Flows · Purchases of property and equipment of continuing operations, fiscal quarter"
+        },
+        "cashAndEquivalents": {
+          "value": 7404,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Cash and cash equivalents"
+        },
+        "debtCurrent": {
+          "value": 0,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Short-term debt / current portion of long-term debt"
+        },
+        "debtNoncurrent": {
+          "value": 7079,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Long-term debt"
+        },
+        "accountsReceivable": {
+          "value": 9209,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Accounts receivable, net"
+        },
+        "inventory": {
+          "value": 11463,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Inventory"
+        },
+        "accountsPayable": {
+          "value": 7756,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Accounts payable"
+        },
+        "shortTermInvestments": {
+          "value": 8372,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Short-term investments"
+        },
+        "operatingLeaseNoncurrent": {
+          "value": 1837,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Long-term operating lease liabilities"
+        }
+      }
+    },
+    {
+      "companyId": "avgo",
+      "fiscalYear": 2026,
+      "quarter": 3,
+      "start": "2026-05-04",
+      "end": "2026-08-02",
+      "form": "8-K earnings release",
+      "filed": "2026-09-02",
+      "acceptedAt": "2026-09-02T20:26:04Z",
+      "accession": "0001730168-26-000076",
+      "shareBasis": "post-July-2024-split",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000076/avgo-08022026x8kxex99.htm",
+      "incomeUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000076/avgo-08022026x8kxex99.htm",
+      "reconciliation": {
+        "start": "2025-11-03",
+        "reported": {
+          "totalRevenue": 71089,
+          "operatingProfit": 35306,
+          "operatingCashFlow": 32950
+        }
+      },
+      "missingFields": {
+        "sharesOutstanding": "Exhibit 99.1 未披露期末普通股股数。每股收益表内的加权股数不适用于期末估值。",
+        "shortTermInvestments": "本业绩稿未单列短期投资余额。",
+        "financeLeaseLiabilities": "本业绩稿未披露融资租赁负债总额。"
+      },
+      "fields": {
+        "totalRevenue": {
+          "value": 29591,
+          "line": "Exhibit 99.1 · Consolidated Statements of Operations · GAAP net revenue"
+        },
+        "costOfGoodsSold": {
+          "value": 9135,
+          "line": "Exhibit 99.1 · Consolidated Statements of Operations · GAAP total cost of sales/revenue"
+        },
+        "operatingProfit": {
+          "value": 15955,
+          "line": "Exhibit 99.1 · Consolidated Statements of Operations · GAAP operating income"
+        },
+        "operatingCashFlow": {
+          "value": 14197,
+          "line": "Exhibit 99.1 · Consolidated Statements of Cash Flows · Net cash provided by operating activities, fiscal quarter"
+        },
+        "capex": {
+          "value": 532,
+          "line": "Exhibit 99.1 · Consolidated Statements of Cash Flows · Purchases of property and equipment, fiscal quarter"
+        },
+        "cashAndEquivalents": {
+          "value": 23975,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Cash and cash equivalents"
+        },
+        "debtCurrent": {
+          "value": 2252,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Short-term debt / current portion of long-term debt"
+        },
+        "debtNoncurrent": {
+          "value": 57167,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Long-term debt"
+        },
+        "accountsReceivable": {
+          "value": 13707,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Accounts receivable, net"
+        },
+        "inventory": {
+          "value": 4523,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Inventory"
+        },
+        "accountsPayable": {
+          "value": 4000,
+          "line": "Exhibit 99.1 · Consolidated Balance Sheets · Accounts payable"
+        }
+      }
+    }
+  ],
+  "segments": {
+    "0000002488-25-000012:2024": {
+      "section": "Note 4 · Segment Reporting · Net revenue by reportable segment",
+      "items": [
+        {
+          "id": "data-center",
+          "name": "数据中心",
+          "revenue": 12579,
+          "driver": "revenue"
+        },
+        {
+          "id": "client",
+          "name": "客户端",
+          "revenue": 7054,
+          "driver": "revenue"
+        },
+        {
+          "id": "gaming",
+          "name": "游戏",
+          "revenue": 2595,
+          "driver": "revenue"
+        },
+        {
+          "id": "embedded",
+          "name": "嵌入式",
+          "revenue": 3557,
+          "driver": "revenue"
+        }
+      ]
+    },
+    "0000002488-26-000018:2024": {
+      "section": "Note 4 · Segment Reporting · Net revenue by reportable segment · FY2025 比较列（客户端与游戏合并列报）",
+      "items": [
+        {
+          "id": "data-center",
+          "name": "数据中心",
+          "revenue": 12579,
+          "driver": "revenue"
+        },
+        {
+          "id": "client-gaming",
+          "name": "客户端与游戏",
+          "revenue": 9649,
+          "driver": "revenue"
+        },
+        {
+          "id": "embedded",
+          "name": "嵌入式",
+          "revenue": 3557,
+          "driver": "revenue"
+        }
+      ]
+    },
+    "0000002488-26-000018:2025": {
+      "section": "Note 4 · Segment Reporting · Net revenue by reportable segment",
+      "items": [
+        {
+          "id": "data-center",
+          "name": "数据中心",
+          "revenue": 16635,
+          "driver": "revenue"
+        },
+        {
+          "id": "client-gaming",
+          "name": "客户端与游戏",
+          "revenue": 14550,
+          "driver": "revenue"
+        },
+        {
+          "id": "embedded",
+          "name": "嵌入式",
+          "revenue": 3454,
+          "driver": "revenue"
+        }
+      ]
+    },
+    "0001730168-24-000139:2024": {
+      "section": "Segment Information · Reportable Segments · Net revenue",
+      "items": [
+        {
+          "id": "semiconductor-solutions",
+          "name": "半导体解决方案",
+          "revenue": 30096,
+          "driver": "revenue"
+        },
+        {
+          "id": "infrastructure-software",
+          "name": "基础设施软件",
+          "revenue": 21478,
+          "driver": "revenue"
+        }
+      ]
+    },
+    "0001730168-25-000121:2024": {
+      "section": "Segment Information · Reportable Segments · Net revenue · FY2025 比较列",
+      "items": [
+        {
+          "id": "semiconductor-solutions",
+          "name": "半导体解决方案",
+          "revenue": 30096,
+          "driver": "revenue"
+        },
+        {
+          "id": "infrastructure-software",
+          "name": "基础设施软件",
+          "revenue": 21478,
+          "driver": "revenue"
+        }
+      ]
+    },
+    "0001730168-25-000121:2025": {
+      "section": "Segment Information · Reportable Segments · Net revenue",
+      "items": [
+        {
+          "id": "semiconductor-solutions",
+          "name": "半导体解决方案",
+          "revenue": 36858,
+          "driver": "revenue"
+        },
+        {
+          "id": "infrastructure-software",
+          "name": "基础设施软件",
+          "revenue": 27029,
+          "driver": "revenue"
+        }
+      ]
+    }
+  },
+  "historyQuotes": [
+    {
+      "companyId": "amd",
+      "sessionDate": "2026-11-20",
+      "observedAt": "2026-11-20T21:00:00Z",
+      "price": 424.39,
+      "shareBasis": "as-filed",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000119312526472370/d171551ds3asr.htm"
+    }
+  ],
+  "disclosureEvents": [
+    {
+      "companyId": "amd",
+      "title": "FY2026 Q3 后续事项 · World Labs 交割",
+      "form": "8-K/A",
+      "date": "2026-11-16",
+      "acceptedAt": "2026-11-16T14:12:55Z",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000119312526462340/d105780d8ka.htm",
+      "note": "11 月 13 日完成收购并发行 14,978,322 股普通股。9 月 26 日期末股数不含这次发行。"
+    },
+    {
+      "companyId": "amd",
+      "title": "FY2026 Q3 后续事项 · 普通股股数披露",
+      "form": "S-3ASR",
+      "date": "2026-11-23",
+      "acceptedAt": "2026-11-23T21:15:58Z",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000119312526472370/d171551ds3asr.htm",
+      "note": "招股说明书以 11 月 18 日的 1,656,317,509 股在外普通股计算出售股东持股比例，和 9 月 26 日季度末是两个时点。同份文件记录 11 月 20 日 Nasdaq 最后成交价 $424.39。"
+    }
+  ]
+}

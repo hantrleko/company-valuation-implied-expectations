@@ -22,19 +22,6 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 }) => {
   const [query, setQuery] = useState('');
 
-  // Handle ESC key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        if (isOpen) onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
   if (!isOpen) return null;
 
   const trimmed = query.trim().toLowerCase();
@@ -55,7 +42,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   );
 
   // Matched Memos
-  const matchedMemos = ALL_RESEARCH_MEMOS.filter(m =>
+  const matchedMemos = ALL_RESEARCH_MEMOS.filter(m => COMPANIES.some(company => company.id === m.companyId)).filter(m =>
     m.title.toLowerCase().includes(trimmed) ||
     m.subtitle.toLowerCase().includes(trimmed) ||
     m.companyId.toLowerCase().includes(trimmed)
@@ -75,7 +62,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           <Search className="w-5 h-5 text-cyan-400 flex-shrink-0" />
           <input
             type="text"
-            autoFocus
+            data-dialog-autofocus
             placeholder="搜索公司代码 (如 TSLA/BYD)、分析阶段或研究备忘录 (按 ESC 退出)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -184,7 +171,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                           {m.title}
                         </span>
                         <span className="text-[10px] text-slate-500 font-mono">
-                          {m.companyId.toUpperCase()} · {m.recommendation} · {m.author}
+                          {m.companyId.toUpperCase()} · 历史模板 · {m.author}
                         </span>
                       </div>
                     </div>

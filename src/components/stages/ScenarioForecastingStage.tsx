@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Company, ForecastInputs, ValuationOutput, CapmWaccConfig, SegmentDriver } from '../../types/financial';
 import { COMPANY_CAPM_CONFIGS, computeWaccFromCapm, COMPANY_SEGMENTS } from '../../data/v4InstitutionalData';
 import { formatNumber, formatCurrency, formatPercent } from '../../utils/formatters';
+import { readRecord, writeRecord } from '../../utils/workspaceStorage';
 import { Sliders, RotateCcw, TrendingUp, PieChart, Layers, Landmark, Zap, Check } from 'lucide-react';
 
 interface ScenarioForecastingStageProps {
@@ -99,6 +100,14 @@ function computeTenYearSegmentProjections(
   const runningWeights = segments.map((s) => Math.max(s.revenueShare2025, 0));
 
   return forecastYears.map((yr) => {
+    if (yr.segments) {
+      const revenues = segments.map(s => yr.segments!.find(x => x.id === s.id)?.revenue || 0);
+      const grossProfits = segments.map(s => yr.segments!.find(x => x.id === s.id)?.grossProfit || 0);
+      return {year:yr.year,revenues,grossProfits,shares:revenues.map(r=>r/yr.revenue),
+        grossProfitShares:grossProfits.map(g=>g/yr.grossProfit),totalSegmentGrossProfit:yr.grossProfit,
+        blendedGrossMargin:yr.grossProfit/yr.revenue,
+        expansionCurveGpShare:grossProfits.reduce((a,g,i)=>a+(segments[i].category==='core'?0:g),0)/yr.grossProfit};
+    }
     // Y1-Y5 compound at each curve's 5Y CAGR; Y6-Y10 smoothly decelerate toward terminal anchor
     const fadeMultiplier = yr.year <= 5 ? 1 : Math.pow(0.72, yr.year - 5);
     for (let i = 0; i < segments.length; i++) {
@@ -158,15 +167,38 @@ export const ScenarioForecastingStage: React.FC<ScenarioForecastingStageProps> =
   onApplyPreset
 }) => {
   const [capmConfig, setCapmConfig] = useState<CapmWaccConfig>(() => COMPANY_CAPM_CONFIGS[company.id] || COMPANY_CAPM_CONFIGS['nvda']);
-  const [segments, setSegments] = useState<SegmentDriver[]>(() => COMPANY_SEGMENTS[company.id] || []);
+  const restoredSegments = () => (COMPANY_SEGMENTS[company.id] || []).map(s => {
+    const saved=inputs.segments?.find(x=>x.id===s.id);
+    return saved ? {...s,revenueShare2025:saved.share,expectedCagr5Y:saved.growth,grossMargin:saved.margin} : s;
+  });
+  const segmentStorage = `workbench-segment-draft-${company.id}`;
+  const [segments, setSegments] = useState<SegmentDriver[]>(() => {
+    const original = restoredSegments();
+    try {
+      const saved: Record<string, { growth: number; margin: number }> = JSON.parse(readRecord(segmentStorage) || '{}');
+      return original.map(segment => {
+        const draft = saved?.[segment.id];
+        return draft && Number.isFinite(draft.growth) && draft.growth >= 0 && draft.growth <= .65
+          && Number.isFinite(draft.margin) && draft.margin >= .05 && draft.margin <= .92
+          ? { ...segment, expectedCagr5Y: draft.growth, grossMargin: draft.margin } : segment;
+      });
+    } catch { return original; }
+  });
+  function saveSegmentDraft(next: SegmentDriver[]) {
+    setSegments(next);
+    try {
+      writeRecord(segmentStorage, JSON.stringify(Object.fromEntries(next.map(segment => [segment.id, {
+        growth: segment.expectedCagr5Y, margin: segment.grossMargin,
+      }]))));
+    } catch { /* The draft remains editable for this session. */ }
+  }
   const [showSegmentBreakdown, setShowSegmentBreakdown] = useState<boolean>(true);
-  const [autoSyncDcf, setAutoSyncDcf] = useState<boolean>(true);
+  const [autoSyncDcf, setAutoSyncDcf] = useState<boolean>(false);
   const [syncToast, setSyncToast] = useState<boolean>(false);
   const syncTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     setCapmConfig(COMPANY_CAPM_CONFIGS[company.id] || COMPANY_CAPM_CONFIGS['nvda']);
-    setSegments(COMPANY_SEGMENTS[company.id] || []);
     setSyncToast(false);
   }, [company.id]);
 
@@ -192,9 +224,11 @@ export const ScenarioForecastingStage: React.FC<ScenarioForecastingStageProps> =
     syncTimerRef.current = window.setTimeout(() => setSyncToast(false), 2000);
   };
 
-  const syncSynthesisToDcf = (synthesis: SegmentSynthesis, showFeedback = false) => {
+  const syncSynthesisToDcf = (synthesis: SegmentSynthesis, showFeedback = false, sourceSegments = segments) => {
     onChangeInputs({
       ...inputs,
+      segmentAnchors: undefined,
+      segments: sourceSegments.map(s => ({ id: s.id, share: s.revenueShare2025, growth: s.expectedCagr5Y, margin: s.grossMargin })),
       volumeGrowthYears1to5: synthesis.blendedCagr5Y,
       targetGrossMargin: synthesis.blendedMarginYear5
     });
@@ -211,9 +245,9 @@ export const ScenarioForecastingStage: React.FC<ScenarioForecastingStageProps> =
     const nextSegments = segments.map((seg, idx) =>
       idx === segIdx ? { ...seg, [field]: value } : seg
     );
-    setSegments(nextSegments);
+    saveSegmentDraft(nextSegments);
     if (autoSyncDcf) {
-      syncSynthesisToDcf(computeSegmentSynthesis(nextSegments));
+      syncSynthesisToDcf(computeSegmentSynthesis(nextSegments), false, nextSegments);
     }
   };
 
@@ -227,13 +261,16 @@ export const ScenarioForecastingStage: React.FC<ScenarioForecastingStageProps> =
 
   const handleResetSegments = () => {
     const defaults = COMPANY_SEGMENTS[company.id] || [];
-    setSegments(defaults);
+    saveSegmentDraft(defaults);
     if (autoSyncDcf) {
-      syncSynthesisToDcf(computeSegmentSynthesis(defaults), true);
+      syncSynthesisToDcf(computeSegmentSynthesis(defaults), true, defaults);
     }
   };
 
-  const isDcfAlignedWithMix =
+  const isDcfAlignedWithMix = inputs.segments?.length === segments.length && segments.every(segment => {
+    const applied = inputs.segments?.find(candidate => candidate.id === segment.id);
+    return applied?.growth === segment.expectedCagr5Y && applied?.margin === segment.grossMargin;
+  }) &&
     Math.abs(inputs.volumeGrowthYears1to5 - segmentSynthesis.blendedCagr5Y) < 0.001 &&
     Math.abs(inputs.targetGrossMargin - segmentSynthesis.blendedMarginYear5) < 0.001;
 
@@ -800,17 +837,17 @@ export const ScenarioForecastingStage: React.FC<ScenarioForecastingStageProps> =
                 <Layers className="w-4 h-4 text-cyan-400" />
                 <h3 className="text-sm font-bold text-slate-100">三大业务曲线增速与混合毛利快调</h3>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 text-slate-400 border border-slate-800">
-                  Y1-Y5 曲线增速 · Y6-Y10 平滑收敛 · 实时映射下方 10 年明细
+                  {isDcfAlignedWithMix ? '分部草稿已应用于估值' : '下方参数为分部草稿'}
                 </span>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
               <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
-                合成 5Y CAGR: <strong className="text-cyan-300">{(segmentSynthesis.blendedCagr5Y * 100).toFixed(1)}%</strong>
+                草稿 5Y CAGR: <strong className="text-cyan-300">{(segmentSynthesis.blendedCagr5Y * 100).toFixed(1)}%</strong>
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
-                Y5 混合毛利: <strong className="text-emerald-400">{(segmentSynthesis.blendedMarginYear5 * 100).toFixed(1)}%</strong>
+                草稿 Y5 毛利: <strong className="text-emerald-400">{(segmentSynthesis.blendedMarginYear5 * 100).toFixed(1)}%</strong>
               </span>
               {y1Projection && y10Projection && (
                 <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
@@ -867,6 +904,10 @@ export const ScenarioForecastingStage: React.FC<ScenarioForecastingStageProps> =
             </div>
           </div>
 
+          <p className="text-xs text-slate-300" aria-live="polite">
+            参与估值的假设 · 前五年增长 {formatPercent(inputs.volumeGrowthYears1to5)} · 目标毛利率 {formatPercent(inputs.targetGrossMargin)}
+            {' '}→ 草稿增长 {formatPercent(segmentSynthesis.blendedCagr5Y)} · 毛利率 {formatPercent(segmentSynthesis.blendedMarginYear5)}
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {segments.map((seg, idx) => {
               const meta = CURVE_META[seg.category];
@@ -899,6 +940,7 @@ export const ScenarioForecastingStage: React.FC<ScenarioForecastingStageProps> =
                         min={0}
                         max={0.65}
                         step={0.01}
+                        aria-label={`${seg.name} 五年增长率`}
                         value={seg.expectedCagr5Y}
                         onChange={(e) => handleSegmentFieldChange(idx, 'expectedCagr5Y', parseFloat(e.target.value))}
                         className={`w-full h-1 bg-slate-800 rounded-lg cursor-pointer ${meta.accentClass}`}
@@ -915,6 +957,7 @@ export const ScenarioForecastingStage: React.FC<ScenarioForecastingStageProps> =
                         min={0.05}
                         max={0.92}
                         step={0.005}
+                        aria-label={`${seg.name} 分部毛利率`}
                         value={seg.grossMargin}
                         onChange={(e) => handleSegmentFieldChange(idx, 'grossMargin', parseFloat(e.target.value))}
                         className="w-full h-1 bg-slate-800 rounded-lg cursor-pointer accent-emerald-500"
@@ -946,7 +989,7 @@ export const ScenarioForecastingStage: React.FC<ScenarioForecastingStageProps> =
                     : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
                 }`}
               >
-                <span>📊 展开三大业务分部 10年营收与毛利明细</span>
+                <span>三大业务分部 10 年营收与毛利{inputs.segments ? ' · 参与估值' : ' · 草稿预览'}</span>
                 <span
                   className={`px-1.5 py-0.5 rounded text-[10px] font-mono ${
                     showSegmentBreakdown ? 'bg-cyan-500/20 text-cyan-200' : 'bg-slate-700 text-slate-400'

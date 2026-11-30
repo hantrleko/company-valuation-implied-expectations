@@ -4,6 +4,8 @@ export interface LiveQuoteItem {
   price: number;
   changePercent: number;
   timestamp: string;
+  observedAt?: string | null;
+  fetchedAt?: string;
   source: 'live' | 'snapshot';
 }
 
@@ -65,7 +67,8 @@ export async function fetchLiveQuotes(): Promise<Record<string, LiveQuoteItem>> 
       ticker: cid.toUpperCase(),
       price: snap.price,
       changePercent: snap.changePercent,
-      timestamp: timeStr,
+      timestamp: '未注明日期的演示快照',
+      observedAt: null, fetchedAt: now.toISOString(),
       source: 'snapshot'
     };
   });
@@ -110,7 +113,9 @@ export async function fetchLiveQuotes(): Promise<Record<string, LiveQuoteItem>> 
                     ticker: cid.toUpperCase(),
                     price: Number(livePrice.toFixed(2)),
                     changePercent: Number((changePct || 0).toFixed(2)),
-                    timestamp: timeStr,
+                    timestamp: `来源时间: ${parts[30] || "未知"}`,
+                    observedAt: null, // Provider timezone/date format not independently verified.
+                    fetchedAt: now.toISOString(),
                     source: 'live'
                   };
                 }

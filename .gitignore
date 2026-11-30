@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local browser sessions and downloaded acceptance copies
+.playwright-cli/

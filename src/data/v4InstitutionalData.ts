@@ -542,7 +542,7 @@ export interface ReconciledForecastRecord {
   errorVsConsensusPct: number;
 }
 
-export const AUTO_RECONCILED_2025_LEDGER: Record<string, ReconciledForecastRecord> = {
+const ARCHIVED_DEMO_LEDGER: Record<string, ReconciledForecastRecord> = {
   // NVDA
   '2025 Q1__综合销售毛利率 (GAAP)': {
     actualValue: '74.50%',
@@ -668,3 +668,6 @@ export const AUTO_RECONCILED_2025_LEDGER: Record<string, ReconciledForecastRecor
     errorVsConsensusPct: 2.4
   }
 };
+
+// Preloaded outcomes are not evidence of an ex ante forecast.
+export const AUTO_RECONCILED_2025_LEDGER: Record<string, ReconciledForecastRecord> = {};

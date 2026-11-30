@@ -1,3 +1,4 @@
+import { ValuationContext } from '../../utils/valuationContext';
 import React, { useMemo } from 'react';
 import { Company, ForecastInputs, ValuationOutput, ResearchMemo, BasePeriodMode } from '../../types/financial';
 import { solveImpliedGrowthRate, solveImpliedGrossMargin, solveImpliedCapYears, generateReverseSensitivityGrid } from '../../utils/dcfSolver';
@@ -6,6 +7,7 @@ import { formatNumber, formatCurrency, formatPercent } from '../../utils/formatt
 import { Target, AlertTriangle, Compass, CheckCircle2, BookOpen, Flame, ArrowRight, ShieldX, TrendingDown, Sparkles, History, Layers, Swords } from 'lucide-react';
 
 interface MarketImpliedStageProps {
+  context: ValuationContext;
   company: Company;
   inputs: ForecastInputs;
   valuation: ValuationOutput;
@@ -22,6 +24,7 @@ interface MarketImpliedStageProps {
 }
 
 export const MarketImpliedStage: React.FC<MarketImpliedStageProps> = ({
+  context,
   company,
   inputs,
   valuation,
@@ -36,39 +39,14 @@ export const MarketImpliedStage: React.FC<MarketImpliedStageProps> = ({
   fy25Revenue = 0,
   onOpenPeerDuel
 }) => {
-  // Numerical Solver to find implied parameters for CURRENT market cap
-  const impliedVolumeGrowth = useMemo(() => {
-    return solveImpliedGrowthRate(
-      company.marketCap,
-      baseDeliveries,
-      baseAsp,
-      baseRevenue,
-      inputs,
-      company.netDebt,
-      company.sharesOutstanding,
-      company.currentStockPrice
-    );
-  }, [company.marketCap, baseDeliveries, baseAsp, baseRevenue, inputs, company.netDebt, company.sharesOutstanding, company.currentStockPrice]);
-
-  const impliedGrossMargin = useMemo(() => {
-    const fixedGrowthInputs = { ...inputs, volumeGrowthYears1to5: 0.15, volumeGrowthYears6to10: 0.06 };
-    return solveImpliedGrossMargin(
-      company.marketCap,
-      baseDeliveries,
-      baseAsp,
-      baseRevenue,
-      fixedGrowthInputs,
-      company.netDebt,
-      company.sharesOutstanding,
-      company.currentStockPrice
-    );
-  }, [company.marketCap, baseDeliveries, baseAsp, baseRevenue, inputs, company.netDebt, company.sharesOutstanding, company.currentStockPrice]);
+  const impliedVolumeGrowth = context.growth.value ?? NaN;
+  const impliedGrossMargin = context.margin.value ?? NaN;
 
   // Dynamic MICAP (Market Implied Competitive Advantage Period)
   const micap = useMemo(() => {
     const baseNopat = valuation.forecastYears[0].nopat;
     const baseIc = Math.max(company.marketCap * 0.2, 5000);
-    return solveImpliedCapYears(company.enterpriseValue, baseNopat, baseIc, inputs.wacc);
+    return { capYears: '未启用', fadeCurve: [] as import('../../types/financial').FadePoint[] }; // No independently verified invested capital.
   }, [company.enterpriseValue, valuation.forecastYears, inputs.wacc, company.marketCap]);
 
   // Implied Terminal Volume in Year 5
@@ -148,12 +126,12 @@ export const MarketImpliedStage: React.FC<MarketImpliedStageProps> = ({
               倒逼第5年规模需达到: <strong className="text-slate-200 font-mono">{formatNumber(impliedTerminalDeliveries)}</strong>
             </p>
             <p className="text-[11px] text-slate-500">
-              当前基准出货量: {formatNumber(baseDeliveries)} (需净扩充 {(impliedTerminalDeliveries / baseDeliveries).toFixed(1)}x)
+              当前基准出货量: {formatNumber(baseDeliveries)} (需净扩充 {formatNumber(impliedTerminalDeliveries / baseDeliveries, 1)}x)
             </p>
             <div className="pt-2 border-t border-slate-850 flex items-center justify-between text-[11px] font-mono">
               <span className="text-slate-400">我方模型假设: {formatPercent(inputs.volumeGrowthYears1to5)}</span>
               <span className={`font-bold ${growthGapVsUser > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
-                预期差: {growthGapVsUser > 0 ? '+' : ''}{(growthGapVsUser * 100).toFixed(1)}%
+                预期差: {growthGapVsUser > 0 ? '+' : ''}{formatNumber(growthGapVsUser * 100, 1)}%
               </span>
             </div>
           </div>
@@ -178,7 +156,7 @@ export const MarketImpliedStage: React.FC<MarketImpliedStageProps> = ({
             </p>
             <div className="pt-2 border-t border-slate-850 text-[11px] font-mono text-slate-400">
               毛利率安全空间: <strong className={inputs.targetGrossMargin >= impliedGrossMargin ? 'text-emerald-400' : 'text-rose-400'}>
-                {((inputs.targetGrossMargin - impliedGrossMargin) * 100).toFixed(1)}%
+                {formatNumber((inputs.targetGrossMargin - impliedGrossMargin) * 100, 1)}%
               </strong>
             </div>
           </div>
@@ -196,10 +174,10 @@ export const MarketImpliedStage: React.FC<MarketImpliedStageProps> = ({
           </div>
           <div className="text-xs text-slate-400 mt-2 space-y-1">
             <p>
-              Mauboussin 竞争均衡衰退模型反解：市场买入了公司在未来 <strong className="text-purple-200">{micap.capYears} 年</strong> 内持续享有超额投资回报（ROIC &gt; WACC）。
+              MICAP暂停：尚缺独立核验的投入资本，以下不构成有效估计。 <strong className="text-purple-200">{micap.capYears} 年</strong> 内持续享有超额投资回报（ROIC &gt; WACC）。
             </p>
             <p className="text-[11px] text-slate-500">
-              {micap.capYears > 12 ? '市场给予了极高科技护城河常青溢价' : '反映传统工业品 4-8 年周期均值'}
+              {false ? '市场给予了极高科技护城河常青溢价' : '反映传统工业品 4-8 年周期均值'}
             </p>
             <div className="pt-2 border-t border-slate-850 text-[11px] font-mono text-slate-400">
               WACC 资本成本锚: {formatPercent(inputs.wacc)}
@@ -394,7 +372,7 @@ export const MarketImpliedStage: React.FC<MarketImpliedStageProps> = ({
                       12季度历史隐含预期 vs. 实际业绩兑现回测轨迹 (2023Q1 - 2025Q4 预期剪刀差)
                     </h3>
                     <p className="text-[11px] text-slate-400">
-                      回溯过去 12 个季度末股价所隐含的 5 年 CAGR 要求（黄线），对比随后实际兑现的年化增速（青色柱），识别历史上的黄金低估买点与情绪过热区。
+                      预置演示数据，未按当时可得信息重算，不能作为历史收益或预测能力证据。
                     </p>
                   </div>
                 </div>

@@ -1,6 +1,7 @@
 import { Company } from '../types/financial';
+import { isResearchCompany } from '../utils/researchPrices';
 
-export const COMPANIES: Company[] = [
+export const ARCHIVED_COMPANIES: Company[] = [
   // ==========================================
   // Industry 1: 智能电动汽车与出行科技 (ev-mobility)
   // ==========================================
@@ -299,3 +300,5 @@ export const COMPANIES: Company[] = [
     investorRelationsUrl: 'https://www.asml.com/en/investors'
   }
 ];
+
+export const COMPANIES = ARCHIVED_COMPANIES.filter(company => isResearchCompany(company.id));

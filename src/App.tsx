@@ -1,902 +1,778 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { Company, ForecastInputs, DisclosureSource, IndustryId, AccountingOptions, BasePeriodMode, ResearchMemo, VerifiableForecast, KillCondition } from './types/financial';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, ChartNoAxesCombined, CircleAlert, Download, FileText, GitCompareArrows, Link, Plus, RotateCcw, Search, SlidersHorizontal, Undo2 } from 'lucide-react';
 import { COMPANIES } from './data/companies';
+import { DEFAULT_FORECASTS } from './data/defaultForecasts';
 import { HISTORICAL_DATA } from './data/historicalData';
-import { ALL_RESEARCH_MEMOS } from './data/researchMemos';
-import { calculateForwardDCF, solveImpliedGrowthRate, solveImpliedGrossMargin, solveImpliedCapYears } from './utils/dcfSolver';
-import { fetchLiveQuotes, LiveQuoteItem, LATEST_MARKET_SNAPSHOT, FILING_BENCHMARK_PRICES } from './utils/liveQuoteService';
-import { buildScenarioDeepLinkUrl, generateDynamicIcBriefMarkdown, downloadDynamicIcBrief } from './utils/icReportExporter';
-import { formatNumber } from './utils/formatters';
-import { Zap, RotateCcw, FileSearch } from 'lucide-react';
-import { Navbar } from './components/Navbar';
-import { StageNavigator, StageId } from './components/StageNavigator';
-import { LiveValuationHud } from './components/LiveValuationHud';
-import { ExecutiveVerdictBanner } from './components/ExecutiveVerdictBanner';
-import { QuickSandboxDrawer } from './components/QuickSandboxDrawer';
+import { BasePeriodMode, Company, DisclosureSource, ForecastInputs, QuarterData } from './types/financial';
+import { validateForecastInputs } from './utils/dcfSolver';
+import { calculateWithBasis, createValuationContext, estimateWithBasis, PriceAnchor, ValuationContext } from './utils/valuationContext';
+import { FILING_BENCHMARK_PRICES, fetchLiveQuotes, LiveQuoteItem } from './utils/liveQuoteService';
+import { formatCurrency, formatPercent } from './utils/formatters';
+import { parseScenario, ScenarioState, scenarioUrl } from './utils/scenarioState';
+import { changeDraft, companyWorkspaceKey, CompanyWorkspace, defaultDraft, Draft, draftFromSnapshot, loadWorkspace, persistWorkspace,
+  PriceMode, sameDraft, SavedScenario, snapshotDraft } from './utils/workbenchState';
+import { downloadDynamicIcBrief } from './utils/icReportExporter';
+import { workbenchReport } from './utils/workbenchReport';
+import { WorkbenchAssumptions } from './components/WorkbenchAssumptions';
+import { WorkbenchComparison, WorkbenchOverview } from './components/WorkbenchOverview';
+import { WorkbenchDialog, WorkbenchOverlay } from './components/WorkbenchDialog';
+import { ScenarioDifferenceChart, WorkbenchCharts } from './components/WorkbenchCharts';
+import { EvidenceFilter, getEvidenceGaps, WorkbenchEvidence } from './components/WorkbenchEvidence';
+import { StageId } from './components/StageNavigator';
 import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { DisclosureDrawer } from './components/DisclosureDrawer';
 import { PeerDuelModal } from './components/PeerDuelModal';
-import { RawDisclosuresStage, CustomBaseOverride } from './components/stages/RawDisclosuresStage';
-import { FinancialReconstructionStage } from './components/stages/FinancialReconstructionStage';
-import { OperatingDriversStage } from './components/stages/OperatingDriversStage';
-import { ScenarioForecastingStage } from './components/stages/ScenarioForecastingStage';
-import { ValuationRangeStage } from './components/stages/ValuationRangeStage';
-import { MarketImpliedStage } from './components/stages/MarketImpliedStage';
-import { ResearchMemoModal } from './components/memos/ResearchMemoModal';
+import { PredictionSeed, StructuredLedger } from './components/StructuredLedger';
+import { alignReportedDrivers, applyResearchBaseline, baselineLabel, chooseBaseline, filedHistoryQuotes, fiscalYears, latestQuarterWindow, trailingDataStatus } from './utils/researchData';
+import { clockInNewYork, convertSharePrice, HistoricalQuote, marketInstant, ResearchTime } from './utils/researchPrices';
+import { compareResearch, freezeResearch, summarizeResearch } from './utils/researchSnapshots';
+import { loadHistoryQuotes, quotesKey } from './utils/workspaceBackup';
+import { readRecord, writeRecord } from './utils/workspaceStorage';
+import { BaselineNotice, ResearchPeriodEvidence, ResearchPriceImport, ResearchTimeControl, TrailingDataNotice } from './components/WorkbenchResearchData';
+import { PriceExplanation, ReportedOperatingModel, ReportedScenarioProjection } from './components/WorkbenchResearchModel';
+import './workbench.css';
 
-const FILING_OVERRIDE_STORAGE_PREFIX = 'user_filing_override_v45_';
+const ResearchMemoModal = lazy(() => import('./components/memos/ResearchMemoModal').then(module => ({ default: module.ResearchMemoModal })));
+const RawDisclosuresStage = lazy(() => import('./components/stages/RawDisclosuresStage').then(module => ({ default: module.RawDisclosuresStage })));
+const FinancialReconstructionStage = lazy(() => import('./components/stages/FinancialReconstructionStage').then(module => ({ default: module.FinancialReconstructionStage })));
+const ScenarioForecastingStage = lazy(() => import('./components/stages/ScenarioForecastingStage').then(module => ({ default: module.ScenarioForecastingStage })));
+const ArchivedReport = lazy(() => import('./components/WorkbenchResearchArchive').then(module => ({ default: module.ArchivedReport })));
+const SavedResearch = lazy(() => import('./components/WorkbenchResearchArchive').then(module => ({ default: module.SavedResearch })));
+const WorkspaceBackup = lazy(() => import('./components/WorkbenchResearchArchive').then(module => ({ default: module.WorkspaceBackup })));
+const panelLoading = <p className="wb-muted" role="status">正在加载页面…</p>;
 
-function loadFilingOverride(companyId: string): CustomBaseOverride | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(`${FILING_OVERRIDE_STORAGE_PREFIX}${companyId}`);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    const deliveries = Number(parsed?.deliveries);
-    const asp = Number(parsed?.asp);
-    const totalRevenue = Number(parsed?.totalRevenue);
-    const grossMargin = Number(parsed?.grossMargin);
-    if (
-      parsed &&
-      typeof parsed.periodLabel === 'string' &&
-      Number.isFinite(deliveries) &&
-      deliveries > 0 &&
-      Number.isFinite(asp) &&
-      asp > 0 &&
-      Number.isFinite(totalRevenue) &&
-      totalRevenue > 0 &&
-      Number.isFinite(grossMargin) &&
-      grossMargin >= 0 &&
-      grossMargin <= 100
-    ) {
-      return {
-        periodLabel: parsed.periodLabel,
-        deliveries,
-        asp,
-        totalRevenue,
-        grossMargin
-      };
-    }
-  } catch {
-    // Ignore localStorage read/parse issues
-  }
-  return null;
+const pages = [
+  ['overview', '概览'], ['forecast', '经营与预测'], ['valuation', '估值与预期'],
+  ['evidence', '数据与证据'], ['research', '研究记录'],
+] as const;
+type Page = typeof pages[number][0];
+type Panel = 'drivers' | 'scenarios' | 'sources' | 'disclosures' | 'reconstruction';
+type Overlay = 'assumptions' | 'save' | 'share' | 'command' | 'memo' | 'peer' | 'disclosure' | 'archive';
+const money = (value: number) => formatCurrency(value, '$', 2);
+const stageRoutes: Record<StageId, { page: Page; panel?: Panel }> = {
+  disclosures: { page: 'evidence', panel: 'disclosures' },
+  reconstruction: { page: 'evidence', panel: 'reconstruction' },
+  drivers: { page: 'forecast', panel: 'drivers' },
+  scenarios: { page: 'forecast', panel: 'scenarios' },
+  valuation: { page: 'valuation' },
+  'market-implied': { page: 'valuation' },
+};
+
+function readRoute(params: URLSearchParams) {
+  const page = pages.find(([id]) => id === params.get('page'))?.[0];
+  const panel = (['drivers', 'scenarios', 'sources', 'disclosures', 'reconstruction'] as const).find(id => id === params.get('panel'));
+  return page ? { page, panel } : stageRoutes[params.get('stage') as StageId];
 }
 
-export const App: React.FC = () => {
-  const [activeIndustry, setActiveIndustry] = useState<IndustryId>('ev-mobility');
-  const [activeCompany, setActiveCompany] = useState<Company>(COMPANIES[0]);
-  const [currentStage, setCurrentStage] = useState<StageId>('disclosures');
-  const [isMemoOpen, setIsMemoOpen] = useState(false);
-  const [isSandboxOpen, setIsSandboxOpen] = useState(false);
-  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
-  const [isPeerDuelOpen, setIsPeerDuelOpen] = useState(false);
+function readWorkspaceRevisions() {
+  return Object.fromEntries(COMPANIES.map(company => {
+    try { return [company.id, readRecord(companyWorkspaceKey(company.id))]; }
+    catch { return [company.id, null]; }
+  }));
+}
 
-  // 2D Time-Machine Dimension A: Price Mode ('live' | 'filing' | 'custom')
-  const [priceMode, setPriceMode] = useState<'live' | 'filing' | 'custom'>('live');
-  const [customPrice, setCustomPrice] = useState<number | null>(null);
+function initialSession() {
+  const params = new URLSearchParams(location.search);
+  const rawShare = params.get('scenario');
+  const shared = parseScenario(rawShare);
+  const ticker = shared?.companyId || params.get('ticker')?.toLowerCase();
+  const company = COMPANIES.find(item => item.id === ticker || item.ticker.toLowerCase() === ticker)
+    || COMPANIES.find(item => item.industryId === params.get('industry')) || COMPANIES[0];
+  const workspaces = Object.fromEntries(COMPANIES.map(item => [item.id, loadWorkspace(item.id, item.currentStockPrice)]));
+  const route = readRoute(params);
+  const workspace = workspaces[company.id];
+  if (shared) {
+    const draft = draftFromSnapshot(shared);
+    workspaces[company.id] = { ...workspace, draft, reference: draft, selectedId: undefined };
+  } else if (params.has('base') || params.has('priceMode') || ['g1', 'g2', 'gm', 'wacc', 'rdCap'].some(key => params.has(key))) {
+    const { revenueModel: _revenueModel, ...legacyInputs } = DEFAULT_FORECASTS[company.id];
+    const draft = { ...defaultDraft(company.id, company.currentStockPrice), inputs: { ...legacyInputs } };
+    const base = params.get('base');
+    if (base === '2024-FY' || base === '2025-FY') draft.basePeriod = base;
+    const price = Number(params.get('price'));
+    if (params.get('priceMode') === 'custom' && Number.isFinite(price) && price > 0) {
+      draft.priceMode = 'custom';
+      draft.customPrice = price;
+    } else if (params.get('priceMode') === 'filing') draft.priceMode = 'filing';
+    const scalarKeys = { g1: 'volumeGrowthYears1to5', g2: 'volumeGrowthYears6to10', gm: 'targetGrossMargin', wacc: 'wacc' } as const;
+    for (const [query, key] of Object.entries(scalarKeys)) {
+      if (params.has(query)) draft.inputs[key] = Number(params.get(query));
+    }
+    try { validateForecastInputs(draft.inputs); } catch { draft.inputs = DEFAULT_FORECASTS[company.id]; }
+    if (params.get('rdCap') === '1') draft.accounting = { ...draft.accounting, capitalizeRD: true };
+    workspaces[company.id] = { ...workspace, draft, reference: draft, selectedId: undefined };
+  }
+  return { company, workspaces, route, shared, revisions: readWorkspaceRevisions(), invalidShare: rawShare !== null && !shared };
+}
 
-  // 2D Time-Machine Dimension B: Fundamental Base Period ('2025-FY' | '2024-FY')
-  const [basePeriodMode, setBasePeriodMode] = useState<BasePeriodMode>('2025-FY');
+function applyOverride(quarter: QuarterData, override: Draft['override']): QuarterData {
+  if (!override) return quarter;
+  const metric = (field: 'deliveries' | 'asp' | 'totalRevenue' | 'totalGrossMargin', value: number) => ({
+    ...quarter[field], value,
+    disclosure: { ...quarter[field].disclosure, verified: false, evidenceKind: 'assumption' as const, quote: '用户输入的年度或 TTM 假设。' },
+  });
+  return {
+    ...quarter, periodLabel: override.periodLabel, deliveries: metric('deliveries', override.deliveries),
+    asp: metric('asp', override.asp), totalRevenue: metric('totalRevenue', override.totalRevenue),
+    totalGrossMargin: metric('totalGrossMargin', override.grossMargin),
+  };
+}
 
-  // V4.5 Live Earnings Flash Base Override (persisted per company)
-  const [customBaseOverride, setCustomBaseOverride] = useState<CustomBaseOverride | null>(() =>
-    loadFilingOverride(COMPANIES[0].id)
-  );
+export function App() {
+  const [initial] = useState(initialSession);
+  const [company, setCompany] = useState(initial.company);
+  const [workspaces, setWorkspaces] = useState(initial.workspaces);
+  const persisted = useRef(initial.workspaces);
+  const savedRevisions = useRef(initial.revisions);
+  const [page, setPage] = useState<Page>(initial.route?.page ?? 'overview');
+  const [panel, setPanel] = useState<Panel | undefined>(initial.route?.panel);
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
+  const [quoteMap, setQuoteMap] = useState<Record<string, LiveQuoteItem>>({});
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [name, setName] = useState('');
+  const [note, setNote] = useState('');
+  const [saveForPrediction, setSaveForPrediction] = useState(false);
+  const [archiveItem, setArchiveItem] = useState<SavedScenario>();
+  const [predictionSeed, setPredictionSeed] = useState<PredictionSeed>();
+  const [restored, setRestored] = useState(0);
+  const [evidenceFilters, setEvidenceFilters] = useState<Record<string, EvidenceFilter>>({});
+  const [storedQuotes, setStoredQuotes] = useState(loadHistoryQuotes);
+  const [includeNote, setIncludeNote] = useState(false);
+  const [share, setShare] = useState<{ url: string; snapshot: ScenarioState; privateNote?: string; copyFailed?: boolean }>();
+  const [sharedView, setSharedView] = useState(initial.shared);
+  const [compare, setCompare] = useState<{ companyId: string; ids: string[]; price: number }>();
+  const [inspection, setInspection] = useState<{ name: string; period: string; value: string; source: DisclosureSource }>();
+  const [priceText, setPriceText] = useState('');
+  const [priceError, setPriceError] = useState('');
+  const assumptionsPanel = useRef<HTMLElement>(null);
+  const exportMenu = useRef<HTMLDetailsElement>(null);
+  const workspace = workspaces[company.id];
+  const { draft, saved } = workspace;
+  const { inputs, basePeriod, accounting, priceMode, researchTime } = draft;
+  const override = researchTime ? null : draft.override;
+  const tickerQuote = quoteMap[company.id];
+  const selected = saved.find(item => item.id === workspace.selectedId);
+  const dirty = !sameDraft(draft, workspace.reference);
 
   useEffect(() => {
-    setCustomBaseOverride(loadFilingOverride(activeCompany.id));
-  }, [activeCompany.id]);
+    for (const [companyId, value] of Object.entries(workspaces)) {
+      if (value === persisted.current[companyId]) continue;
+      try { savedRevisions.current[companyId] = persistWorkspace(companyId, value, savedRevisions.current[companyId]); }
+      catch (failure) { setError(failure instanceof Error ? failure.message : '浏览器无法保存工作区。'); }
+    }
+    persisted.current = workspaces;
+  }, [workspaces]);
 
-  // Live Quotes State
-  const [liveQuotes, setLiveQuotes] = useState<Record<string, LiveQuoteItem>>({});
-  const [quoteTimestamp, setQuoteTimestamp] = useState<string>('盘中实时');
-  const [isLiveConnected, setIsLiveConnected] = useState<boolean>(true);
-
-  // Fetch Live Quotes on mount and periodically
   useEffect(() => {
-    let isMounted = true;
-
-    const loadQuotes = async () => {
+    if (priceMode !== 'live' || researchTime) return;
+    let active = true;
+    const poll = async () => {
       try {
         const quotes = await fetchLiveQuotes();
-        if (isMounted) {
-          setLiveQuotes(quotes);
-          const firstItem = Object.values(quotes)[0];
-          if (firstItem) {
-            setQuoteTimestamp(firstItem.timestamp);
-            setIsLiveConnected(firstItem.source === 'live');
-          }
-        }
-      } catch {
-        if (isMounted) setIsLiveConnected(false);
+        if (active) setQuoteMap(current => Object.fromEntries(Object.entries(quotes).map(([id, quote]) =>
+          [id, quote.source === 'snapshot' && current[id]?.source === 'live' ? current[id] : quote])));
       }
+      catch { /* The last quote remains available with its original fetch date. */ }
     };
+    void poll();
+    const interval = window.setInterval(poll, 30000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, [priceMode, researchTime]);
 
-    loadQuotes();
-    const interval = setInterval(loadQuotes, 30000); // 30s auto-refresh
-    return () => {
-      isMounted = false;
-      clearInterval(interval);
-    };
-  }, []);
-
-  // Accounting Options (v3.2)
-  const [accountingOptions, setAccountingOptions] = useState<AccountingOptions>({
-    capitalizeRD: false,
-    rdAmortizationYears: 3,
-    excludeCreditsAndSubsidies: false
-  });
-
-  // Disclosure Drawer state
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [inspectedMetric, setInspectedMetric] = useState<{
-    name: string;
-    period: string;
-    value: string;
-    disclosure: DisclosureSource | null;
-  }>({
-    name: '',
-    period: '',
-    value: '',
-    disclosure: null
-  });
-
-  // Global Keyboard shortcuts: Ctrl+K / Cmd+K for Command Palette
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setIsCommandPaletteOpen(prev => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    function restorePage(event: PopStateEvent) {
+      const route = readRoute(new URLSearchParams(location.search));
+      setPage(route?.page ?? 'overview');
+      setPanel(route?.panel);
+      requestAnimationFrame(() => window.scrollTo({ top: Number(event.state?.workbenchScroll) || 0 }));
+    }
+    window.addEventListener('popstate', restorePage);
+    return () => window.removeEventListener('popstate', restorePage);
   }, []);
 
-  // URL query params synchronization for Eugene Finance Research Hub protocol
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const tickerParam = params.get('ticker');
-    const stageParam = params.get('stage') as StageId;
-    const indParam = params.get('industry') as IndustryId;
-
-    if (indParam && (indParam === 'ev-mobility' || indParam === 'semiconductors')) {
-      setActiveIndustry(indParam);
-    }
-    if (tickerParam) {
-      const match = COMPANIES.find(c => c.ticker.toLowerCase().includes(tickerParam.toLowerCase()) || c.id === tickerParam.toLowerCase());
-      if (match) {
-        setActiveCompany(match);
-        setActiveIndustry(match.industryId);
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setOverlay(current => current === 'command' ? null : current || 'command');
       }
-    }
-    if (stageParam && ['disclosures', 'reconstruction', 'drivers', 'scenarios', 'valuation', 'market-implied'].includes(stageParam)) {
-      setCurrentStage(stageParam);
-    }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(''), 5000);
+    return () => window.clearTimeout(timer);
+  }, [message]);
 
-  // Effective Current Stock Price according to Price Mode
-  const effectiveStockPrice = useMemo(() => {
-    if (priceMode === 'filing') {
-      return activeCompany.filingBenchmarkPrice || FILING_BENCHMARK_PRICES[activeCompany.id] || 138.50;
-    }
-    if (priceMode === 'custom' && customPrice !== null && customPrice > 0) {
-      return customPrice;
-    }
-    // Live mode: check live quote first, fallback to company.currentStockPrice
-    return liveQuotes[activeCompany.id]?.price || activeCompany.currentStockPrice;
-  }, [priceMode, customPrice, activeCompany, liveQuotes]);
-
-  // Dynamically computed effective company with real-time market cap & EV
-  const effectiveCompany = useMemo<Company>(() => {
-    const marketCap = Math.round(effectiveStockPrice * activeCompany.sharesOutstanding);
-    const enterpriseValue = marketCap + activeCompany.netDebt;
-    return {
-      ...activeCompany,
-      currentStockPrice: effectiveStockPrice,
-      marketCap,
-      enterpriseValue
+  const matchingQuote = researchTime && (draft.historicalQuote ?? [...storedQuotes, ...filedHistoryQuotes].find(quote =>
+    quote.companyId === company.id && quote.sessionDate === researchTime.date));
+  const cutoff = researchTime && marketInstant(researchTime);
+  const historicalQuote = matchingQuote && (!cutoff || Date.parse(matchingQuote.observedAt) <= Date.parse(cutoff)) ? matchingQuote : undefined;
+  const cutoffTime = useMemo(() => researchTime && ({
+    ...researchTime, time: researchTime.time ?? (priceMode === 'historical' && historicalQuote ? clockInNewYork(historicalQuote.observedAt) : undefined),
+  }), [researchTime, priceMode, historicalQuote]);
+  const selection = useMemo(() => chooseBaseline(company.id, basePeriod, cutoffTime, draft.pinnedBaselineId),
+    [company.id, basePeriod, cutoffTime, draft.pinnedBaselineId]);
+  const baseline = selection.baseline;
+  const trailing = useMemo(() => trailingDataStatus(company.id, cutoffTime), [company.id, cutoffTime]);
+  const sessionAnchor = priceMode === 'historical' ? historicalQuote : undefined;
+  const missingPrice = priceMode === 'historical' && !historicalQuote;
+  const price = sessionAnchor && baseline ? convertSharePrice(sessionAnchor.price, sessionAnchor.shareBasis, baseline.shareBasis)
+    : priceMode === 'custom' || priceMode === 'historical' ? draft.customPrice
+      : priceMode === 'filing' ? company.filingBenchmarkPrice || FILING_BENCHMARK_PRICES[company.id]
+        : tickerQuote?.price ?? company.currentStockPrice;
+  useEffect(() => { setPriceText(String(price)); setPriceError(''); }, [company.id, price, priceMode]);
+  const quarters = HISTORICAL_DATA[company.id];
+  const supportsReconstruction = company.id === 'tsla' || company.id === 'nvda'
+    || quarters.every(row => row.depreciationAmortization.disclosure.verified && row.accountsPayable.disclosure.verified);
+  const template = quarters.find(quarter => quarter.period === basePeriod) ?? quarters.find(quarter => quarter.period === '2025-FY')!;
+  const baseQuarter = useMemo(() => baseline ? applyOverride(applyResearchBaseline(template, baseline), override) : template,
+    [template, baseline, override]);
+  const modelInputs = useMemo(() => baseline ? alignReportedDrivers(inputs, baseline, !!override) : inputs, [baseline, inputs, override]);
+  const result = useMemo<{ context: ValuationContext | null; error?: string }>(() => {
+    if (!baseline || selection.status !== 'available' || missingPrice) return { context: null };
+    const anchor: PriceAnchor = {
+      price, currency: 'USD', source: priceMode === 'live' ? tickerQuote?.source ?? 'snapshot' : priceMode,
+      observedAt: sessionAnchor?.observedAt ?? (priceMode === 'live' ? tickerQuote?.observedAt ?? null : null),
+      rawObservedAt: priceMode === 'live' && tickerQuote?.source === 'live' ? tickerQuote.timestamp.replace(/^来源时间:\s*/, '') : undefined,
+      fetchedAt: priceMode === 'live' ? tickerQuote?.fetchedAt ?? '' : '', historicalQuote: sessionAnchor,
     };
-  }, [activeCompany, effectiveStockPrice]);
-
-  // Historical quarters for active company (12 Quarters + 3 Annual Reports: 2023 Q1 - 2025 FY)
-  const quarters = useMemo(() => {
-    return HISTORICAL_DATA[activeCompany.id] || HISTORICAL_DATA['tsla'];
-  }, [activeCompany.id]);
-
-  const fy24Quarter = useMemo(() => {
-    return quarters.find((q) => q.period === '2024-FY') || quarters[0];
-  }, [quarters]);
-
-  const fy25Quarter = useMemo(() => {
-    return quarters.find((q) => q.period === '2025-FY') || quarters[quarters.length - 1];
-  }, [quarters]);
-
-  // Baseline quarter for forward DCF according to 2D Time-Machine Base Period Mode (overridden by V4.5 live filing override when active)
-  const baseQuarter = useMemo(() => {
-    const target = quarters.find((q) => q.period === basePeriodMode) || fy25Quarter;
-    if (!customBaseOverride) return target;
-    return {
-      ...target,
-      periodLabel: customBaseOverride.periodLabel,
-      deliveries: { ...target.deliveries, value: customBaseOverride.deliveries },
-      asp: { ...target.asp, value: customBaseOverride.asp },
-      totalRevenue: { ...target.totalRevenue, value: customBaseOverride.totalRevenue },
-      totalGrossMargin: { ...target.totalGrossMargin, value: customBaseOverride.grossMargin }
-    };
-  }, [quarters, basePeriodMode, fy25Quarter, customBaseOverride]);
-
-  // Tailored Forecast inputs per company
-  const defaultInputs = useMemo<Record<string, ForecastInputs>>(() => ({
-    // EV Mobility
-    tsla: {
-      volumeGrowthYears1to5: 0.18,
-      volumeGrowthYears6to10: 0.08,
-      aspGrowthYearly: -0.01,
-      targetGrossMargin: 0.185,
-      rdRatioOfRevenue: 0.045,
-      sgaRatioOfRevenue: 0.055,
-      capexRatioOfRevenue: 0.08,
-      deltaNwcRatioOfRevenue: 0.015,
-      terminalGrowthRate: 0.025,
-      wacc: 0.088,
-      taxRate: 0.12,
-      scenarioWeights: { bull: 0.20, base: 0.55, bear: 0.25 }
-    },
-    byd: {
-      volumeGrowthYears1to5: 0.18,
-      volumeGrowthYears6to10: 0.08,
-      aspGrowthYearly: -0.02,
-      targetGrossMargin: 0.215,
-      rdRatioOfRevenue: 0.055,
-      sgaRatioOfRevenue: 0.045,
-      capexRatioOfRevenue: 0.09,
-      deltaNwcRatioOfRevenue: -0.01,
-      terminalGrowthRate: 0.025,
-      wacc: 0.082,
-      taxRate: 0.15,
-      scenarioWeights: { bull: 0.25, base: 0.60, bear: 0.15 }
-    },
-    li: {
-      volumeGrowthYears1to5: 0.16,
-      volumeGrowthYears6to10: 0.07,
-      aspGrowthYearly: -0.015,
-      targetGrossMargin: 0.205,
-      rdRatioOfRevenue: 0.08,
-      sgaRatioOfRevenue: 0.085,
-      capexRatioOfRevenue: 0.05,
-      deltaNwcRatioOfRevenue: -0.02,
-      terminalGrowthRate: 0.025,
-      wacc: 0.089,
-      taxRate: 0.15,
-      scenarioWeights: { bull: 0.30, base: 0.50, bear: 0.20 }
-    },
-    nio: {
-      volumeGrowthYears1to5: 0.24,
-      volumeGrowthYears6to10: 0.10,
-      aspGrowthYearly: -0.02,
-      targetGrossMargin: 0.135,
-      rdRatioOfRevenue: 0.14,
-      sgaRatioOfRevenue: 0.16,
-      capexRatioOfRevenue: 0.10,
-      deltaNwcRatioOfRevenue: 0.02,
-      terminalGrowthRate: 0.022,
-      wacc: 0.096,
-      taxRate: 0.15,
-      scenarioWeights: { bull: 0.20, base: 0.45, bear: 0.35 }
-    },
-    xpev: {
-      volumeGrowthYears1to5: 0.25,
-      volumeGrowthYears6to10: 0.10,
-      aspGrowthYearly: -0.02,
-      targetGrossMargin: 0.125,
-      rdRatioOfRevenue: 0.12,
-      sgaRatioOfRevenue: 0.13,
-      capexRatioOfRevenue: 0.07,
-      deltaNwcRatioOfRevenue: 0.01,
-      terminalGrowthRate: 0.022,
-      wacc: 0.094,
-      taxRate: 0.15,
-      scenarioWeights: { bull: 0.30, base: 0.50, bear: 0.20 }
-    },
-    
-    // Semiconductors
-    nvda: {
-      volumeGrowthYears1to5: 0.24,
-      volumeGrowthYears6to10: 0.10,
-      aspGrowthYearly: 0.02,
-      targetGrossMargin: 0.745,
-      rdRatioOfRevenue: 0.09,
-      sgaRatioOfRevenue: 0.025,
-      capexRatioOfRevenue: 0.02,
-      deltaNwcRatioOfRevenue: 0.02,
-      terminalGrowthRate: 0.028,
-      wacc: 0.092,
-      taxRate: 0.14,
-      scenarioWeights: { bull: 0.30, base: 0.55, bear: 0.15 }
-    },
-    tsm: {
-      volumeGrowthYears1to5: 0.16,
-      volumeGrowthYears6to10: 0.08,
-      aspGrowthYearly: 0.03,
-      targetGrossMargin: 0.565,
-      rdRatioOfRevenue: 0.08,
-      sgaRatioOfRevenue: 0.04,
-      capexRatioOfRevenue: 0.32,
-      deltaNwcRatioOfRevenue: 0.01,
-      terminalGrowthRate: 0.025,
-      wacc: 0.086,
-      taxRate: 0.15,
-      scenarioWeights: { bull: 0.25, base: 0.60, bear: 0.15 }
-    },
-    amd: {
-      volumeGrowthYears1to5: 0.18,
-      volumeGrowthYears6to10: 0.08,
-      aspGrowthYearly: 0.01,
-      targetGrossMargin: 0.520,
-      rdRatioOfRevenue: 0.22,
-      sgaRatioOfRevenue: 0.14,
-      capexRatioOfRevenue: 0.03,
-      deltaNwcRatioOfRevenue: 0.02,
-      terminalGrowthRate: 0.025,
-      wacc: 0.090,
-      taxRate: 0.14,
-      scenarioWeights: { bull: 0.20, base: 0.55, bear: 0.25 }
-    },
-    avgo: {
-      volumeGrowthYears1to5: 0.15,
-      volumeGrowthYears6to10: 0.07,
-      aspGrowthYearly: 0.02,
-      targetGrossMargin: 0.650,
-      rdRatioOfRevenue: 0.16,
-      sgaRatioOfRevenue: 0.12,
-      capexRatioOfRevenue: 0.015,
-      deltaNwcRatioOfRevenue: 0.01,
-      terminalGrowthRate: 0.025,
-      wacc: 0.084,
-      taxRate: 0.12,
-      scenarioWeights: { bull: 0.25, base: 0.60, bear: 0.15 }
-    },
-    asml: {
-      volumeGrowthYears1to5: 0.13,
-      volumeGrowthYears6to10: 0.06,
-      aspGrowthYearly: 0.04,
-      targetGrossMargin: 0.525,
-      rdRatioOfRevenue: 0.15,
-      sgaRatioOfRevenue: 0.04,
-      capexRatioOfRevenue: 0.07,
-      deltaNwcRatioOfRevenue: 0.01,
-      terminalGrowthRate: 0.025,
-      wacc: 0.085,
-      taxRate: 0.15,
-      scenarioWeights: { bull: 0.25, base: 0.55, bear: 0.20 }
+    try {
+      return { context: createValuationContext(company, baseQuarter, modelInputs, baseline.fiscalYear, anchor,
+        undefined, { baseline, researchTime: cutoffTime, implied: draft.implied }) };
+    } catch (failure) {
+      return { context: null, error: failure instanceof Error ? failure.message : '估值所需资料未齐。' };
     }
-  }), []);
+  }, [baseline, selection.status, missingPrice, price, priceMode, tickerQuote, sessionAnchor, company, baseQuarter, modelInputs, cutoffTime, draft.implied]);
+  const context = result.context;
+  const valuation = context?.valuation;
+  const gaps = context ? getEvidenceGaps(context, baseQuarter) : [];
+  const activeComparison = compare?.companyId === company.id ? compare : undefined;
+  const compareIds = activeComparison?.ids ?? [];
+  const fixedPrice = activeComparison?.price ?? price;
+  const rows = useMemo(() => {
+    if (!context) return [];
+    const chosen = saved.filter(item => activeComparison?.ids.includes(item.id));
+    if (!chosen.length) return [{ name: '当前假设', valuation: context.valuation }];
+    const evaluate = (forecast: ForecastInputs) => estimateWithBasis({ ...context.basis, price: fixedPrice },
+      { ...alignReportedDrivers(forecast, context.baseline, !!override),
+        baseYear: context.baseline.fiscalYear, elapsedYears: context.inputs.elapsedYears });
+    return [{ name: '当前假设', valuation: evaluate(context.inputs) },
+      ...chosen.map(item => ({ name: item.name, valuation: evaluate(item.state.inputs) }))];
+  }, [saved, activeComparison, context, fixedPrice, override]);
 
-  const [inputs, setInputs] = useState<ForecastInputs>(defaultInputs['tsla']);
+  function updateWorkspace(update: (current: CompanyWorkspace) => CompanyWorkspace) {
+    const id = company.id;
+    setWorkspaces(current => ({ ...current, [id]: update(current[id]) }));
+  }
+  function leaveSharedView() {
+    if (!sharedView || sharedView.companyId !== company.id) return;
+    const url = new URL(location.href);
+    url.searchParams.delete('scenario');
+    history.replaceState(history.state, '', url);
+    setSharedView(null);
+  }
+  function updateDraft(next: Draft) {
+    try {
+      validateForecastInputs(next.inputs);
+      if (sameDraft(draft, next)) return;
+      setError('');
+      leaveSharedView();
+      updateWorkspace(current => changeDraft(current, next));
+    } catch {
+      setError('估值假设无效，已保留上次有效结果。请检查 WACC、终值增长与终值 ROIC 的关系。');
+    }
+  }
 
-  const handleSelectCompany = (comp: Company) => {
-    setActiveCompany(comp);
-    setActiveIndustry(comp.industryId);
-    setPriceMode('live');
-    setCustomPrice(null);
-    setInputs(defaultInputs[comp.id] || defaultInputs['tsla']);
-  };
-
-  const handleApplyPreset = (preset: 'bull' | 'base' | 'bear' | 'consensus') => {
-    const base = defaultInputs[activeCompany.id] || defaultInputs['tsla'];
+  function selectCompany(next: Company) {
+    setCompany(next);
+    setPredictionSeed(undefined);
+    setMessage('');
+    setError('');
+  }
+  function navigate(next: Page, sub?: Panel) {
+    const targetPanel = sub ?? (next === 'forecast' ? 'drivers' : undefined);
+    if (next !== page || targetPanel !== panel) {
+      history.replaceState({ ...history.state, workbenchScroll: window.scrollY }, '', location.href);
+      const url = new URL(location.href);
+      url.searchParams.set('page', next);
+      url.searchParams.delete('stage');
+      if (targetPanel) url.searchParams.set('panel', targetPanel);
+      else url.searchParams.delete('panel');
+      history.pushState({ workbenchScroll: window.scrollY }, '', url);
+    }
+    setPage(next);
+    setPanel(targetPanel);
+  }
+  function navigateStage(stage: StageId) {
+    const route = stageRoutes[stage];
+    navigate(route.page, route.panel);
+  }
+  function commitPrice() {
+    const amount = Number(priceText);
+    if (!priceText.trim() || !Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+      setPriceError('请输入大于 0 且不超过 1,000,000 的美元价格。');
+      return;
+    }
+    updateDraft({ ...draft, customPrice: amount });
+    setPriceError('');
+  }
+  function setPriceMode(next: PriceMode) {
+    updateDraft({ ...draft, priceMode: next, historicalQuote: next === 'historical' ? draft.historicalQuote : undefined,
+      customPrice: next === 'custom' ? price : draft.customPrice });
+  }
+  function setResearchTime(next?: ResearchTime) {
+    updateDraft({ ...draft, researchTime: next, pinnedBaselineId: undefined, historicalQuote: undefined,
+      priceMode: next ? (researchTime && priceMode === 'custom' ? 'custom' : 'historical') : priceMode === 'historical' ? 'live' : priceMode });
+  }
+  function selectBasePeriod(period: BasePeriodMode) {
+    updateDraft({ ...draft, basePeriod: period, pinnedBaselineId: undefined });
+  }
+  function importHistoryQuotes(quotes: HistoricalQuote[]) {
+    const existing = loadHistoryQuotes();
+    const index = new Map(existing.map(quote => [`${quote.companyId}:${quote.sessionDate}`, quote]));
+    for (const quote of quotes) {
+      const key = `${quote.companyId}:${quote.sessionDate}`;
+      const prior = index.get(key);
+      if (prior && JSON.stringify(prior) !== JSON.stringify(quote)) throw new Error(`历史价格已有不同版本 ${key}。当前价格已保留。`);
+      index.set(key, quote);
+    }
+    const combined = [...index.values()];
+    writeRecord(quotesKey, JSON.stringify(combined));
+    setStoredQuotes(combined);
+  }
+  function reloadLocalWorkspace() {
+    const current = Object.fromEntries(COMPANIES.map(company => [company.id, loadWorkspace(company.id, company.currentStockPrice)]));
+    persisted.current = current;
+    savedRevisions.current = readWorkspaceRevisions();
+    setWorkspaces(current);
+    setStoredQuotes(loadHistoryQuotes());
+    setRestored(value => value + 1);
+    setPredictionSeed(undefined);
+    setError('');
+  }
+  function updateOverride(next: Draft['override']) {
+    const targetGrossMargin = next ? next.grossMargin / 100
+      : override && Math.abs(inputs.targetGrossMargin - override.grossMargin / 100) < .001
+        ? DEFAULT_FORECASTS[company.id].targetGrossMargin : inputs.targetGrossMargin;
+    updateDraft({ ...draft, override: next, inputs: { ...inputs, targetGrossMargin } });
+    setMessage(next ? `已应用「${next.periodLabel}」收入与毛利假设。` : '已恢复所选财报基准。');
+  }
+  function applyPreset(preset: 'bull' | 'base' | 'bear' | 'consensus') {
+    const defaults = DEFAULT_FORECASTS[company.id];
+    const next = { ...defaults };
     if (preset === 'bull') {
-      setInputs({
-        ...base,
-        volumeGrowthYears1to5: base.volumeGrowthYears1to5 + 0.08,
-        targetGrossMargin: Math.min(base.targetGrossMargin + 0.03, 0.85)
-      });
+      next.volumeGrowthYears1to5 += .08;
+      next.targetGrossMargin = Math.min(next.targetGrossMargin + .03, .85);
     } else if (preset === 'bear') {
-      setInputs({
-        ...base,
-        volumeGrowthYears1to5: Math.max(base.volumeGrowthYears1to5 - 0.08, -0.05),
-        targetGrossMargin: Math.max(base.targetGrossMargin - 0.04, 0.06),
-        aspGrowthYearly: -0.04
-      });
+      next.volumeGrowthYears1to5 -= .08;
+      next.targetGrossMargin -= .04;
+      next.aspGrowthYearly = -.04;
     } else if (preset === 'consensus') {
-      setInputs({
-        ...base,
-        volumeGrowthYears1to5: activeCompany.id === 'tsla' ? 0.15 : activeCompany.id === 'nvda' ? 0.20 : 0.16,
-        targetGrossMargin: activeCompany.id === 'tsla' ? 0.175 : activeCompany.id === 'nvda' ? 0.735 : 0.20
-      });
-    } else {
-      setInputs(base);
+      next.volumeGrowthYears1to5 = company.id === 'tsla' ? .15 : .20;
+      next.targetGrossMargin = company.id === 'tsla' ? .175 : .735;
     }
-  };
+    updateDraft({ ...draft, inputs: next });
+  }
 
-  // Run dynamic DCF Valuation using effectiveCompany (incorporates real-time price & market cap)
-  const valuation = useMemo(() => {
-    return calculateForwardDCF(
-      baseQuarter.deliveries.value,
-      baseQuarter.asp.value,
-      baseQuarter.totalRevenue.value,
-      inputs,
-      effectiveCompany.netDebt,
-      effectiveCompany.sharesOutstanding,
-      effectiveCompany.currentStockPrice
-    );
-  }, [baseQuarter, inputs, effectiveCompany]);
-
-  // Global Solvers for Live Valuation HUD based on effectiveCompany
-  const impliedGrowth = useMemo(() => {
-    return solveImpliedGrowthRate(
-      effectiveCompany.marketCap,
-      baseQuarter.deliveries.value,
-      baseQuarter.asp.value,
-      baseQuarter.totalRevenue.value,
-      inputs,
-      effectiveCompany.netDebt,
-      effectiveCompany.sharesOutstanding,
-      effectiveCompany.currentStockPrice
-    );
-  }, [effectiveCompany, baseQuarter, inputs]);
-
-  const impliedMargin = useMemo(() => {
-    const fixedGrowthInputs = { ...inputs, volumeGrowthYears1to5: 0.15, volumeGrowthYears6to10: 0.06 };
-    return solveImpliedGrossMargin(
-      effectiveCompany.marketCap,
-      baseQuarter.deliveries.value,
-      baseQuarter.asp.value,
-      baseQuarter.totalRevenue.value,
-      fixedGrowthInputs,
-      effectiveCompany.netDebt,
-      effectiveCompany.sharesOutstanding,
-      effectiveCompany.currentStockPrice
-    );
-  }, [effectiveCompany, baseQuarter, inputs]);
-
-  const micap = useMemo(() => {
-    const baseNopat = valuation.forecastYears[0].nopat;
-    const baseIc = Math.max(effectiveCompany.marketCap * 0.2, 5000);
-    return solveImpliedCapYears(effectiveCompany.enterpriseValue, baseNopat, baseIc, inputs.wacc);
-  }, [effectiveCompany.enterpriseValue, valuation.forecastYears, inputs.wacc, effectiveCompany.marketCap]);
-
-  const handleInspect = (name: string, period: string, value: string, disclosure: DisclosureSource) => {
-    setInspectedMetric({ name, period, value, disclosure });
-    setDrawerOpen(true);
-  };
-
-  const handleSelectPriceMode = (mode: 'live' | 'filing' | 'custom', customVal?: number) => {
-    setPriceMode(mode);
-    if (mode === 'custom' && customVal !== undefined) {
-      setCustomPrice(customVal);
-    }
-  };
-
-  const activeMemo = useMemo<ResearchMemo>(() => {
-    const baseMemo = ALL_RESEARCH_MEMOS.find((m) => m.companyId === activeCompany.id) || ALL_RESEARCH_MEMOS[0];
-    if (typeof window === 'undefined') return baseMemo;
-
-    let nextThesis = baseMemo.thesis;
-    let nextForecasts = baseMemo.verifiableForecasts;
-    let nextKills = baseMemo.killConditions;
-
+  function takeSnapshot(active: ValuationContext) {
+    return { ...snapshotDraft(company.id, draft, active.price.price), name: selected?.name, baselineId: active.baselineId,
+      modelVersion: active.modelVersion, historicalQuote: active.price.historicalQuote, inputs: active.inputs, archive: summarizeResearch(active) };
+  }
+  function openSave(forPrediction = false) {
+    setName('');
+    setNote('');
+    setSaveForPrediction(forPrediction);
+    setError('');
+    setOverlay('save');
+  }
+  function saveScenario(event: React.FormEvent) {
+    event.preventDefault();
+    const cleanName = name.trim();
+    if (!cleanName || !context) return;
+    const item = { id: crypto.randomUUID(), name: cleanName, savedAt: new Date().toISOString(),
+      state: { ...takeSnapshot(context), name: cleanName }, archive: freezeResearch(context, note.trim(), draft.revisionOf) };
+    const next = { ...workspace, saved: [...saved, item], reference: draft, selectedId: item.id };
     try {
-      const thesisRaw = window.localStorage.getItem(`user_thesis_v45_${baseMemo.companyId}`);
-      if (thesisRaw) {
-        const parsed = JSON.parse(thesisRaw);
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          nextThesis = {
-            ...baseMemo.thesis,
-            marketConsensus:
-              typeof parsed.marketConsensus === 'string' && parsed.marketConsensus.trim().length > 0
-                ? parsed.marketConsensus
-                : baseMemo.thesis.marketConsensus,
-            variantPerception:
-              typeof parsed.variantPerception === 'string' && parsed.variantPerception.trim().length > 0
-                ? parsed.variantPerception
-                : baseMemo.thesis.variantPerception
-          };
-        }
-      }
-
-      const forecastsRaw = window.localStorage.getItem(`user_forecasts_v45_${baseMemo.companyId}`);
-      if (forecastsRaw) {
-        const parsedForecasts = JSON.parse(forecastsRaw);
-        if (Array.isArray(parsedForecasts) && parsedForecasts.length > 0) {
-          nextForecasts = [...baseMemo.verifiableForecasts, ...(parsedForecasts as VerifiableForecast[])];
-        }
-      }
-
-      const killsRaw = window.localStorage.getItem(`user_kills_v45_${baseMemo.companyId}`);
-      if (killsRaw) {
-        const parsedKills = JSON.parse(killsRaw);
-        if (Array.isArray(parsedKills) && parsedKills.length > 0) {
-          nextKills = [...baseMemo.killConditions, ...(parsedKills as KillCondition[])];
-        }
-      }
-    } catch {
-      // Ignore localStorage parse errors
+      savedRevisions.current[company.id] = persistWorkspace(company.id, next, savedRevisions.current[company.id]);
+      persisted.current = { ...persisted.current, [company.id]: next };
+      updateWorkspace(() => next);
+      leaveSharedView();
+      setOverlay(null);
+      setMessage('场景和原始估值已保存。');
+      if (saveForPrediction) createPrediction(item);
+    } catch (failure) { setError(failure instanceof Error ? failure.message : '场景保存失败。'); }
+  }
+  function loadScenario(id: string) {
+    const item = saved.find(entry => entry.id === id);
+    if (!item) {
+      updateWorkspace(current => ({ ...current, selectedId: undefined }));
+      return;
     }
-
-    return {
-      ...baseMemo,
-      thesis: nextThesis,
-      verifiableForecasts: nextForecasts,
-      killConditions: nextKills
-    };
-  }, [activeCompany.id, isMemoOpen]);
-
-  const handleApplyBaseOverride = (override: CustomBaseOverride | null) => {
-    const storageKey = `${FILING_OVERRIDE_STORAGE_PREFIX}${activeCompany.id}`;
-    try {
-      if (override) {
-        window.localStorage.setItem(storageKey, JSON.stringify(override));
-      } else {
-        window.localStorage.removeItem(storageKey);
-      }
-    } catch {
-      // Ignore localStorage write/remove errors
-    }
-
-    if (override) {
-      const prevMarginPct = customBaseOverride
-        ? customBaseOverride.grossMargin
-        : Number(fy25Quarter.totalGrossMargin.value.toFixed(1));
-      if (Math.abs(override.grossMargin - prevMarginPct) > 0.05) {
-        const nextMarginRatio = Number((override.grossMargin / 100).toFixed(4));
-        setInputs(prev => ({
-          ...prev,
-          targetGrossMargin: Math.min(Math.max(nextMarginRatio, 0.02), 0.95)
-        }));
-      }
-    } else if (customBaseOverride) {
-      const prevOverrideRatio = Number((customBaseOverride.grossMargin / 100).toFixed(4));
-      if (Math.abs(inputs.targetGrossMargin - prevOverrideRatio) < 0.001) {
-        const defaultTargetMargin = (defaultInputs[activeCompany.id] || defaultInputs['tsla']).targetGrossMargin;
-        setInputs(prev => ({
-          ...prev,
-          targetGrossMargin: defaultTargetMargin
-        }));
-      }
-    }
-
-    setCustomBaseOverride(override);
-  };
-
-  // Full Deep-Link URL parsing on load (V4.0 Module 6)
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const tickerParam = params.get('ticker');
-    const baseParam = params.get('base') as BasePeriodMode;
-    const priceModeParam = params.get('priceMode') as 'live' | 'filing' | 'custom';
-    const priceParam = params.get('price');
-    const g1Param = params.get('g1');
-    const g2Param = params.get('g2');
-    const gmParam = params.get('gm');
-    const waccParam = params.get('wacc');
-    const rdCapParam = params.get('rdCap');
-
-    let matchedComp = activeCompany;
-    if (tickerParam) {
-      const found = COMPANIES.find(
-        c => c.ticker.toLowerCase().includes(tickerParam.toLowerCase()) || c.id === tickerParam.toLowerCase()
-      );
-      if (found) {
-        matchedComp = found;
-        setActiveCompany(found);
-        setActiveIndustry(found.industryId);
-      }
-    }
-
-    if (baseParam === '2024-FY' || baseParam === '2025-FY') {
-      setBasePeriodMode(baseParam);
-    }
-    if (priceModeParam && ['live', 'filing', 'custom'].includes(priceModeParam)) {
-      setPriceMode(priceModeParam);
-      if (priceModeParam === 'custom' && priceParam) {
-        const parsedP = parseFloat(priceParam);
-        if (!isNaN(parsedP) && parsedP > 0) setCustomPrice(parsedP);
-      }
-    }
-
-    const baseInp = defaultInputs[matchedComp.id] || defaultInputs['tsla'];
-    const customInp: ForecastInputs = { ...baseInp };
-    let hasCustomInp = false;
-
-    if (g1Param && !isNaN(parseFloat(g1Param))) {
-      customInp.volumeGrowthYears1to5 = parseFloat(g1Param);
-      hasCustomInp = true;
-    }
-    if (g2Param && !isNaN(parseFloat(g2Param))) {
-      customInp.volumeGrowthYears6to10 = parseFloat(g2Param);
-      hasCustomInp = true;
-    }
-    if (gmParam && !isNaN(parseFloat(gmParam))) {
-      customInp.targetGrossMargin = parseFloat(gmParam);
-      hasCustomInp = true;
-    }
-    if (waccParam && !isNaN(parseFloat(waccParam))) {
-      customInp.wacc = parseFloat(waccParam);
-      hasCustomInp = true;
-    }
-    if (hasCustomInp || tickerParam) {
-      setInputs(customInp);
-    }
-    if (rdCapParam === '1') {
-      setAccountingOptions(prev => ({ ...prev, capitalizeRD: true }));
-    }
-  }, [defaultInputs]);
-
-  const handleCopyDeepLink = () => {
-    const url = buildScenarioDeepLinkUrl(
-      effectiveCompany,
-      basePeriodMode,
-      priceMode,
-      effectiveCompany.currentStockPrice,
-      inputs,
-      accountingOptions
-    );
-    window.history.replaceState({}, '', url);
-    navigator.clipboard.writeText(url);
-  };
-
-  const handleExportIcBrief = () => {
-    const md = generateDynamicIcBriefMarkdown({
-      company: effectiveCompany,
-      basePeriodMode,
-      baseQuarter,
-      fy24Quarter,
-      fy25Quarter,
-      priceMode,
-      inputs,
-      accountingOptions,
-      valuation,
-      impliedGrowth,
-      impliedMargin,
-      impliedCapYears: micap.capYears,
-      memo: activeMemo
+    const restoredDraft = draftFromSnapshot(item.state);
+    updateWorkspace(current => ({ ...changeDraft(current, restoredDraft), reference: restoredDraft, selectedId: id }));
+    leaveSharedView();
+    if (item.archive) openArchive(item);
+    else setMessage(`已载入「${item.name}」的假设及价格。早期场景未保存原始输出。`);
+  }
+  function openArchive(item: SavedScenario) {
+    setArchiveItem(item);
+    setOverlay('archive');
+  }
+  function openArchiveById(id: string) {
+    const item = saved.find(row => row.id === id);
+    if (item) openArchive(item);
+    else setMessage('此工作区暂缺预测关联的原始估值。');
+  }
+  function createPrediction(item: SavedScenario) {
+    if (!item.archive) return;
+    setOverlay(null);
+    setPredictionSeed({ snapshotId: item.id, period: item.archive.baseline.periodKind === 'ttm'
+      ? `截至 ${item.archive.baseline.periodEnd} 后 12 个月` : `FY${item.archive.baseline.fiscalYear + 1}`, name: item.name });
+    navigate('research');
+  }
+  function recomputeArchive(item: SavedScenario) {
+    if (!item.archive) return;
+    const next = draftFromSnapshot(item.state);
+    updateDraft({ ...draft, pinnedBaselineId: undefined, inputs: next.inputs, accounting: next.accounting,
+      implied: next.implied, revisionOf: item.id });
+    setOverlay(null);
+    navigate('valuation');
+    setMessage(`已将「${item.name}」的假设应用于当前研究时点。保存可生成新版本。`);
+  }
+  function undo() {
+    leaveSharedView();
+    updateWorkspace(current => {
+      const previous = current.past[current.past.length - 1];
+      return previous ? { ...current, draft: previous, past: current.past.slice(0, -1) } : current;
     });
-    downloadDynamicIcBrief(`[Eugene_IC投决简报]_${effectiveCompany.ticker}_${customBaseOverride ? customBaseOverride.periodLabel : basePeriodMode}_V4.5.md`, md);
+    setMessage('已撤销上一次调整。');
+  }
+  function resetDraft() {
+    const next = defaultDraft(company.id, company.currentStockPrice);
+    updateDraft(next);
+    updateWorkspace(current => ({ ...current, reference: next, selectedId: undefined }));
+    setMessage('已恢复该公司的默认假设和财报基准。');
+  }
+  function toggleScenario(id: string) {
+    const ids = compareIds.includes(id) ? compareIds.filter(item => item !== id) : [...compareIds, id].slice(0, 2);
+    setCompare(ids.length ? { companyId: company.id, ids, price: fixedPrice } : undefined);
+  }
+  function showAssumptions() {
+    if (window.matchMedia('(min-width: 1024px)').matches && assumptionsPanel.current) {
+      assumptionsPanel.current.querySelector('input')?.focus();
+    } else setOverlay('assumptions');
+  }
+  function toExport() {
+    if (exportMenu.current?.open) {
+      exportMenu.current.open = false;
+      exportMenu.current.querySelector('summary')?.focus();
+    }
+  }
+  function openShare() {
+    if (!context) return;
+    const snapshot = takeSnapshot(context);
+    setIncludeNote(false);
+    setShare({ url: scenarioUrl(snapshot, location.href), snapshot, privateNote: dirty ? undefined : selected?.archive?.note });
+    setOverlay('share');
+  }
+  async function copyShare() {
+    if (!share) return;
+    try {
+      await navigator.clipboard.writeText(share.url);
+      setMessage('已复制分享链接，接收方会看到同一固定价格。');
+      setOverlay(null);
+    } catch { setShare({ ...share, copyFailed: true }); }
+  }
+  function exportContext() {
+    if (!context) return;
+    toExport();
+    const file = new Blob([JSON.stringify({ ...context, baseQuarter, scenario: takeSnapshot(context) }, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = `${company.ticker}-valuation-context.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    setMessage('估值上下文下载已发起。');
+  }
+  function exportReport() {
+    if (!context) return;
+    toExport();
+    downloadDynamicIcBrief(`${company.ticker}-valuation-${basePeriod}.md`,
+      workbenchReport(context, scenarioUrl(takeSnapshot(context), location.href)));
+    setMessage('估值报告下载已发起。');
+  }
+
+  const sourceLabel = priceMode === 'historical' ? '历史收盘价' : priceMode === 'custom' ? '情景价格'
+    : priceMode === 'filing' ? '旧价假设' : tickerQuote?.source === 'live' ? '接入报价' : '演示快照';
+  const activeShare = sharedView?.companyId === company.id ? sharedView : null;
+  const versionMismatch = activeShare && ((activeShare.baselineId && activeShare.baselineId !== context?.baselineId)
+    || (activeShare.modelVersion && activeShare.modelVersion !== context?.modelVersion));
+  const showSidePanel = Boolean(context && (page === 'overview' || page === 'forecast' || page === 'valuation'));
+  const priorScenario = [...saved].reverse().find(item => item.archive && item.id !== workspace.selectedId)
+    ?? saved.find(item => item.id === workspace.selectedId && item.archive);
+  const comparisonToPrior = useMemo(() => {
+    if (!priorScenario?.archive || !context || page !== 'overview') return null;
+    try { return compareResearch(priorScenario.archive, freezeResearch(context)); } catch { return null; }
+  }, [priorScenario, context, page]);
+  const closeOverlay = () => setOverlay(null);
+  const inspect = (label: string, period: string, value: string, source: DisclosureSource) => {
+    setInspection({ name: label, period, value, source });
+    setOverlay('disclosure');
   };
+  const assumptions = context && <WorkbenchAssumptions key={company.id} inputs={modelInputs} defaults={DEFAULT_FORECASTS[company.id]}
+    companyId={company.id} currentValue={context.valuation.valuePerShare}
+    preview={next => {
+      try { return calculateWithBasis(context.basis, { ...context.inputs, ...next, elapsedYears: context.inputs.elapsedYears }).valuePerShare; }
+      catch { return NaN; }
+    }} onChange={next => updateDraft({ ...draft, inputs: next })} />;
+  const annualOptions = fiscalYears(company.id);
+  const trailingOptions = latestQuarterWindow(company.id, cutoffTime).slice().reverse();
 
-  return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200 bg-grid-pattern">
-      {/* 1. Navbar */}
-      <Navbar
-        activeIndustry={activeIndustry}
-        onSelectIndustry={setActiveIndustry}
-        activeCompany={effectiveCompany}
-        onSelectCompany={handleSelectCompany}
-        onOpenMemos={() => setIsMemoOpen(true)}
-        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-        onOpenPeerDuel={() => setIsPeerDuelOpen(true)}
-        liveQuotes={liveQuotes}
-      />
-
-      {/* 2. Interactive Stage Pipeline Navigation */}
-      <StageNavigator
-        currentStage={currentStage}
-        onSelectStage={setCurrentStage}
-      />
-
-      {/* 3. Global Live Valuation & Expectation Telemetry HUD with 2D Time-Machine */}
-      <LiveValuationHud
-        company={effectiveCompany}
-        valuation={valuation}
-        inputs={inputs}
-        accountingOptions={accountingOptions}
-        impliedGrowth={impliedGrowth}
-        impliedMargin={impliedMargin}
-        impliedCapYears={micap.capYears}
-        onOpenSandbox={() => setIsSandboxOpen(true)}
-        isSandboxOpen={isSandboxOpen}
-        activePriceMode={priceMode}
-        onSelectPriceMode={handleSelectPriceMode}
-        basePeriodMode={basePeriodMode}
-        onSelectBasePeriodMode={setBasePeriodMode}
-        fy24Revenue={fy24Quarter.totalRevenue.value}
-        fy25Revenue={fy25Quarter.totalRevenue.value}
-        onCopyDeepLink={handleCopyDeepLink}
-        onExportIcBrief={handleExportIcBrief}
-        liveQuoteTimestamp={quoteTimestamp}
-        isLiveConnected={isLiveConnected}
-      />
-
-      {/* Custom Live Filing Override Indicator */}
-      {customBaseOverride && (
-        <div className="max-w-7xl mx-auto px-4 pt-3 w-full">
-          <div className="rounded-xl bg-amber-950/40 border border-amber-500/40 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-md">
-            <div className="flex flex-wrap items-center gap-2 font-mono">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-[11px]">
-                <Zap className="w-3 h-3 text-amber-400" />
-                自定义快报基准生效中
-              </span>
-              <span className="font-bold text-amber-200">{customBaseOverride.periodLabel}</span>
-              <span className="text-slate-400">
-                ｜ 出货量 {formatNumber(customBaseOverride.deliveries)} · 单价 {effectiveCompany.currencySymbol}{formatNumber(customBaseOverride.asp)} · 总营收 {effectiveCompany.currencySymbol}{formatNumber(customBaseOverride.totalRevenue)}M · 毛利率 {customBaseOverride.grossMargin.toFixed(1)}%
-              </span>
-            </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
-              {currentStage !== 'disclosures' && (
-                <button
-                  type="button"
-                  onClick={() => setCurrentStage('disclosures')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 text-[11px] font-medium transition-colors"
-                >
-                  <FileSearch className="w-3 h-3" />
-                  <span>修改快报参数</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => handleApplyBaseOverride(null)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-700/50 text-[11px] font-medium transition-colors"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>恢复官方年报基准</span>
-              </button>
-            </div>
+  return <div className="workbench">
+    <div data-workbench-content>
+      <header className="wb-header">
+        <div className="wb-frame wb-toolbar">
+          <div className="wb-brand"><span className="wb-mark"><ChartNoAxesCombined size={19} /></span>
+            <div><span className="wb-brand-name">Eugene Finance</span><span className="wb-brand-caption">估值工作台</span></div>
+          </div>
+          <div className="wb-context-controls">
+            <label className="wb-control"><span>公司</span><select aria-label="选择公司" value={company.id}
+              onChange={event => selectCompany(COMPANIES.find(item => item.id === event.target.value)!)}>
+              {COMPANIES.map(item => <option value={item.id} key={item.id}>{item.ticker} · {item.chineseName}</option>)}
+            </select></label>
+            <label className="wb-control"><span>财报基准</span><select aria-label="财报基准" value={basePeriod}
+              onChange={event => selectBasePeriod(event.target.value as BasePeriodMode)}>
+              <optgroup label="年度财报">{annualOptions.map(year => <option key={year} value={`${year}-FY`}>FY{year}</option>)}</optgroup>
+              <optgroup label="滚动十二个月">
+                {trailingOptions.map(row => <option key={row.end} value={`TTM:${row.end}`}>TTM · {row.end}
+                  {row.end === trailing?.latest.end && trailing.selection.status === 'incomplete' ? ' · 估值待核验' : ''}</option>)}
+                {basePeriod.startsWith('TTM:') && !trailingOptions.some(row => row.end === basePeriod.slice(4))
+                  && <option value={basePeriod}>TTM · {basePeriod.slice(4)}</option>}
+              </optgroup>
+            </select></label>
+            <label className="wb-control"><span>价格来源</span><select aria-label="价格来源" value={priceMode}
+              onChange={event => setPriceMode(event.target.value as PriceMode)}>
+              <option value="live" disabled={!!researchTime}>接入报价</option><option value="filing" disabled={!!researchTime}>旧价假设</option>
+              <option value="custom">情景价格</option><option value="historical" disabled={!researchTime}>历史收盘价</option>
+            </select></label>
+          </div>
+          <div className="wb-toolbar-actions">
+            <button className="wb-icon-button" title="快速搜索（Ctrl / ⌘ + K）" aria-label="快速搜索" onClick={() => setOverlay('command')}><Search size={17} /></button>
+            <button className="wb-button" aria-label="分享场景" onClick={openShare} disabled={!context}><Link size={15}/><span>分享</span></button>
+            <details className="wb-export" ref={exportMenu} onKeyDown={event => { if (event.key === 'Escape') { toExport(); exportMenu.current?.querySelector('summary')?.focus(); } }}>
+              <summary className="wb-button"><Download size={15}/> 导出</summary>
+              <div className="wb-export-menu">
+                <button onClick={exportContext} disabled={!context}>完整估值上下文 JSON</button><button onClick={exportReport} disabled={!context}>估值报告 Markdown</button>
+              </div>
+            </details>
+            <button className="wb-button wb-primary" onClick={() => openSave()} disabled={!context}><Plus size={16}/> 保存场景</button>
           </div>
         </div>
-      )}
+      </header>
 
-      {/* 3.5 Executive Verdict & Guided Onboarding Card */}
-      <ExecutiveVerdictBanner
-        company={effectiveCompany}
-        valuation={valuation}
-        inputs={inputs}
-        impliedGrowth={impliedGrowth}
-        impliedMargin={impliedMargin}
-        impliedCapYears={micap.capYears}
-        basePeriodMode={basePeriodMode}
-        memo={activeMemo}
-        onSelectStage={setCurrentStage}
-        onOpenMemo={() => setIsMemoOpen(true)}
-        onOpenPeerDuel={() => setIsPeerDuelOpen(true)}
-      />
+      <main className="wb-frame wb-main">
+        <div className="wb-title-row">
+          <div><p className="wb-eyebrow">{company.ticker} <span>·</span> {company.market} <span>·</span> USD</p>
+            <h1>{company.chineseName}<span> / </span>估值工作台</h1></div>
+          <div className="wb-scenario-tools">
+            <label className="wb-control"><span>场景</span><select aria-label="已保存场景" value={workspace.selectedId || ''}
+              onChange={event => loadScenario(event.target.value)}>
+              <option value="">{activeShare?.name || (activeShare ? '分享快照' : '当前草稿')}</option>
+              {saved.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select></label>
+            <span className={dirty ? 'wb-dirty wb-amber' : 'wb-muted'}>{dirty ? '有未保存修改' : selected ? '已保存' : '本地工作区'}</span>
+            <button className="wb-icon-button" title="撤销上一次调整" aria-label="撤销上一次调整" onClick={undo} disabled={!workspace.past.length}><Undo2 size={16}/></button>
+            <button className="wb-icon-button" title="恢复默认基准" aria-label="恢复默认基准" onClick={resetDraft}><RotateCcw size={16}/></button>
+          </div>
+        </div>
 
-      {/* 4. Main Stage Content */}
-      <main className="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
-        {currentStage === 'disclosures' && (
-          <RawDisclosuresStage
-            company={effectiveCompany}
-            quarters={quarters}
-            onInspect={handleInspect}
-            customBaseOverride={customBaseOverride}
-            onApplyBaseOverride={handleApplyBaseOverride}
-          />
-        )}
+        <div className="wb-research-strip" aria-label="研究基准">
+          <ResearchTimeControl value={researchTime} onChange={setResearchTime} />
+          <div className="wb-context-caption">
+            {baseline && <span>{baselineLabel(baseline)} · 披露 {baseline.availableFrom}</span>}
+            <span>{context?.price.observedAt ? `报价时点 ${context.price.observedAt}` : researchTime ? '价格时点未知或使用情景价格' : '财报期末折现'}</span>
+          </div>
+          <button type="button" className="wb-button wb-button-quiet" onClick={() => navigate('evidence', 'sources')}>财报版本与价格</button>
+        </div>
+        <TrailingDataNotice key={company.id} companyId={company.id} current={baseline} asOf={cutoffTime}
+          data={trailing} onSelect={selectBasePeriod} />
+        {activeShare && <section className="wb-notice" aria-label="分享原版" role="status">
+          <p>{versionMismatch ? '链接中的财报或模型版本与当前不同。下方计算区使用当前引擎。' : '已还原分享场景，价格已固定。'}</p>
+          {activeShare.archive ? <p>分享时的原值 {money(activeShare.archive.valuePerShare)} / 股 · 模型 {activeShare.modelVersion}
+            {' '}· 折现日 {activeShare.archive.date} · 输入价 {money(activeShare.price)}</p> : <p>早期分享只包含假设和价格。</p>}
+          {activeShare.note && <p className="wb-wrap">{activeShare.note}</p>}
+        </section>}
+        {initial.invalidShare && !activeShare && <p className="wb-notice">分享链接无法还原，已加载本地工作区。</p>}
 
-        {currentStage === 'reconstruction' && (
-          <FinancialReconstructionStage
-            company={effectiveCompany}
-            quarters={quarters}
-            accountingOptions={accountingOptions}
-            onChangeAccountingOptions={setAccountingOptions}
-          />
-        )}
+        {context && valuation && baseline && <div className="wb-metrics" aria-label="估值摘要">
+          <div className="wb-metric"><span>模型区间 <small>P10–P90</small></span>
+            <strong>{money(valuation.monteCarlo.p10Price)} <i>–</i> {money(valuation.monteCarlo.p90Price)}</strong>
+            <p>基准 DCF {money(valuation.valuePerShare)} / 股 · 加权 {money(valuation.expectedValuePerShare)}</p></div>
+          <div className="wb-metric">
+            <span>输入价格 <small>USD / 股</small></span>
+            {priceMode === 'custom' ? <label className="wb-price-entry"><b>$</b>
+              <input value={priceText} inputMode="decimal" aria-label="固定输入价格" aria-invalid={!!priceError}
+                aria-describedby={priceError ? 'wb-price-error' : undefined}
+                onChange={event => setPriceText(event.target.value)} onBlur={commitPrice}
+                onKeyDown={event => { if (event.key === 'Enter') commitPrice(); if (event.key === 'Escape') { setPriceText(String(price)); setPriceError(''); } }} />
+            </label> : <strong>{money(price)}</strong>}
+            <p id="wb-price-error" className={priceError ? 'wb-field-error' : ''}>{priceError || (priceMode === 'live' ? `${sourceLabel} · 交易时点待核验` : sourceLabel)}</p>
+          </div>
+          <button type="button" className="wb-metric wb-status-metric" onClick={() => navigate('valuation')}><span>隐含增长 <small>前五年</small></span>
+            <strong>{context.growth.value === null ? '无有效解' : formatPercent(context.growth.value)}</strong>
+            <p>毛利率固定 · 后五年 {formatPercent(context.implied.laterGrowth)}</p></button>
+          <button className="wb-metric wb-status-metric" onClick={() => navigate('evidence', 'sources')}>
+            <span>数据状态 <ArrowUpRight size={15}/></span>
+            <strong className="wb-amber"><CircleAlert size={19}/> 待复核 {gaps.length} 项</strong>
+            <p>{override ? '用户覆盖基准生效' : `财报截至 ${baseline.periodEnd}`}</p>
+          </button>
+        </div>}
+        {!context && priceMode === 'custom' && <label className="wb-control wb-manual-price"><span>情景价格（美元 / 股）</span>
+          <input value={priceText} inputMode="decimal" aria-label="固定输入价格" aria-invalid={!!priceError}
+            onChange={event => setPriceText(event.target.value)} onBlur={commitPrice}
+            onKeyDown={event => { if (event.key === 'Enter') commitPrice(); }} />
+          {priceError && <small className="wb-field-error">{priceError}</small>}</label>}
 
-        {currentStage === 'drivers' && (
-          <OperatingDriversStage
-            company={effectiveCompany}
-            quarters={quarters}
-            onSelectCompany={handleSelectCompany}
-            inputs={inputs}
-            onChangeInputs={setInputs}
-            onOpenPeerDuel={() => setIsPeerDuelOpen(true)}
-          />
-        )}
+        <nav className="wb-tabs" aria-label="工作台页面">
+          {pages.map(([id, label]) => <button key={id} aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}>{label}</button>)}
+        </nav>
+        {error && <div className="wb-notice" role="alert">{error} <button onClick={() => setError('')}>关闭</button></div>}
 
-        {currentStage === 'scenarios' && (
-          <ScenarioForecastingStage
-            company={effectiveCompany}
-            inputs={inputs}
-            valuation={valuation}
-            onChangeInputs={setInputs}
-            onApplyPreset={handleApplyPreset}
-          />
-        )}
-
-        {currentStage === 'valuation' && (
-          <ValuationRangeStage
-            company={effectiveCompany}
-            valuation={valuation}
-            inputs={inputs}
-            baseDeliveries={baseQuarter.deliveries.value}
-            baseAsp={baseQuarter.asp.value}
-            baseRevenue={baseQuarter.totalRevenue.value}
-          />
-        )}
-
-        {currentStage === 'market-implied' && (
-          <MarketImpliedStage
-            company={effectiveCompany}
-            inputs={inputs}
-            valuation={valuation}
-            baseDeliveries={baseQuarter.deliveries.value}
-            baseAsp={baseQuarter.asp.value}
-            baseRevenue={baseQuarter.totalRevenue.value}
-            memo={activeMemo}
-            onOpenMemo={() => setIsMemoOpen(true)}
-            onChangeInputs={setInputs}
-            basePeriodMode={basePeriodMode}
-            fy24Revenue={fy24Quarter.totalRevenue.value}
-            fy25Revenue={fy25Quarter.totalRevenue.value}
-            onOpenPeerDuel={() => setIsPeerDuelOpen(true)}
-          />
-        )}
+        <div className={showSidePanel ? 'wb-main-grid' : ''}>
+          <div className="wb-page-content">
+            {!context && page !== 'research' && <BaselineNotice selection={selection} missingPrice={missingPrice} calculationError={result.error}
+              onEvidence={() => navigate('evidence', 'sources')} onCustom={() => setPriceMode('custom')} />}
+            {page === 'overview' && context && <>
+              <WorkbenchOverview context={context} onValuation={() => navigate('valuation')} onAssumptions={showAssumptions} />
+              {comparisonToPrior && priorScenario && <section className="wb-surface wb-section-top wb-since-freeze">
+                <div><h2>较上次冻结的每股变化 {money(comparisonToPrior.total)}</h2><p className="wb-muted">原场景 {priorScenario.name}</p></div>
+                <button className="wb-button wb-button-quiet" onClick={() => navigate('research')}>查看冻结报告</button>
+              </section>}
+              <WorkbenchComparison context={context} overrideLabel={override?.periodLabel} saved={saved} selection={compareIds} rows={rows} fixedPrice={fixedPrice}
+                onSelect={toggleScenario} onRefresh={() => setCompare({ companyId: company.id, ids: compareIds, price })}
+                onSave={() => openSave()}>
+                <ScenarioDifferenceChart scenarios={rows}/>
+              </WorkbenchComparison>
+            </>}
+            {page === 'forecast' && context && valuation && <>
+              {inputs.segmentAnchors && !modelInputs.segmentAnchors && <p className="wb-notice" role="status">
+                当前基准缺同口径的披露分部，估值使用合并收入模型。已编辑的分部假设可回到原期间继续查看。
+              </p>}
+              <nav className="wb-subnav" aria-label="经营与预测内容">
+                <button className="wb-button" aria-pressed={panel !== 'scenarios'} onClick={() => navigate('forecast', 'drivers')}>经营驱动</button>
+                <button className="wb-button" aria-pressed={panel === 'scenarios'} onClick={() => navigate('forecast', 'scenarios')}>情景预测</button>
+              </nav>
+              {panel !== 'scenarios' ? <ReportedOperatingModel key={context.baselineId} context={context}
+                onApply={next => updateDraft({ ...draft, inputs: next })} /> :
+                context.inputs.segmentAnchors || (context.inputs.revenueModel === 'consolidated' && !context.inputs.segments)
+                  ? <ReportedScenarioProjection key={context.baselineId} context={context} onChange={next => updateDraft({ ...draft, inputs: next })} />
+                  : <Suspense fallback={panelLoading}><ScenarioForecastingStage key={company.id} company={context.company} inputs={modelInputs} valuation={valuation}
+                    onChangeInputs={next => updateDraft({ ...draft, inputs: next })} onApplyPreset={applyPreset} /></Suspense>}
+            </>}
+            {page === 'valuation' && context && <>
+              <div className="wb-section-top wb-page-title"><div><h2>估值推导</h2><p className="wb-muted">现金流、终值与输入价格的对应关系</p></div>
+                <div className="wb-actions">
+                  <button className="wb-button" onClick={() => setOverlay('peer')}><GitCompareArrows size={16}/> 双公司对比</button>
+                  <button className="wb-button" onClick={() => selected?.archive && !dirty ? createPrediction(selected) : openSave(true)}>从估值创建预测</button>
+                </div></div>
+              <PriceExplanation context={context} onSettings={implied => updateDraft({ ...draft, implied })}
+                onApply={(growth, margin, laterGrowth) => updateDraft({ ...draft, inputs: { ...inputs,
+                  volumeGrowthYears1to5: growth, targetGrossMargin: margin, volumeGrowthYears6to10: laterGrowth } })} />
+              <WorkbenchCharts context={context} baseQuarter={baseQuarter}
+                onApplySensitivity={(growth, margin) => updateDraft({ ...draft, inputs: { ...inputs, volumeGrowthYears1to5: growth, targetGrossMargin: margin } })} />
+            </>}
+            {page === 'evidence' && <>
+              <nav className="wb-subnav" aria-label="数据与证据内容">
+                <button className="wb-button" aria-pressed={!panel || panel === 'sources'} onClick={() => navigate('evidence', 'sources')}>来源与缺口</button>
+                <button className="wb-button" aria-pressed={panel === 'disclosures'} disabled={!!researchTime} onClick={() => navigate('evidence', 'disclosures')}>历史披露与录入</button>
+                <button className="wb-button" aria-pressed={panel === 'reconstruction'} disabled={!!researchTime || !supportsReconstruction}
+                  title={supportsReconstruction ? undefined : '完整的折旧和摊销口径待核验'} onClick={() => navigate('evidence', 'reconstruction')}>财务重构</button>
+              </nav>
+              {(!panel || panel === 'sources' || researchTime) && <>
+                <ResearchPeriodEvidence companyId={company.id} period={basePeriod} asOf={cutoffTime} selection={selection}
+                  quote={historicalQuote} trailing={trailing} onSelect={selectBasePeriod} />
+                <ResearchPriceImport onImport={importHistoryQuotes} />
+                {context && <WorkbenchEvidence context={context} baseQuarter={baseQuarter} filter={evidenceFilters[company.id] ?? 'all'}
+                  onFilter={filter => setEvidenceFilters(current => ({ ...current, [company.id]: filter }))} />}
+              </>}
+              {panel === 'disclosures' && !researchTime && <Suspense fallback={panelLoading}><RawDisclosuresStage key={company.id} company={context?.company ?? company} quarters={quarters}
+                onInspect={inspect} customBaseOverride={override} onApplyBaseOverride={updateOverride} /></Suspense>}
+              {panel === 'reconstruction' && !researchTime && !supportsReconstruction && <p className="wb-notice">折旧和摊销口径待核验。请在来源与缺口查看已核对的经营与估值数据。</p>}
+              {panel === 'reconstruction' && !researchTime && supportsReconstruction && <Suspense fallback={panelLoading}><FinancialReconstructionStage company={context?.company ?? company} quarters={quarters}
+                accountingOptions={accounting} onChangeAccountingOptions={next => updateDraft({ ...draft, accounting: next })} /></Suspense>}
+            </>}
+            {page === 'research' && <>
+              <Suspense fallback={panelLoading}><SavedResearch key={company.id} saved={saved} onOpen={openArchive} onPrediction={createPrediction} /></Suspense>
+              <StructuredLedger key={`${company.id}:${restored}`} companyId={company.id} seed={predictionSeed} onSnapshot={openArchiveById} />
+              <Suspense fallback={panelLoading}><WorkspaceBackup onRestored={reloadLocalWorkspace} /></Suspense>
+              <div className="wb-surface wb-archive wb-section-top">
+                <div><h2>历史研究模板</h2><p className="wb-muted">含既有研究笔记、旧预测与假说复盘</p></div>
+                <button className="wb-button" onClick={() => setOverlay('memo')}><FileText size={15}/> 打开历史模板</button>
+              </div>
+            </>}
+          </div>
+          {showSidePanel && <aside className="wb-side" ref={assumptionsPanel}>{assumptions}</aside>}
+        </div>
       </main>
-
-      {/* 5. Quick Sandbox Drawer (Floating from Right) */}
-      <QuickSandboxDrawer
-        isOpen={isSandboxOpen}
-        onClose={() => setIsSandboxOpen(false)}
-        company={effectiveCompany}
-        inputs={inputs}
-        valuation={valuation}
-        onChangeInputs={setInputs}
-        onApplyPreset={handleApplyPreset}
-      />
-
-      {/* 6. Command Palette Modal (Ctrl+K) */}
-      <CommandPaletteModal
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-        onSelectCompany={handleSelectCompany}
-        onSelectStage={setCurrentStage}
-        onOpenMemos={(companyId) => {
-          if (companyId) {
-            const comp = COMPANIES.find(c => c.id === companyId);
-            if (comp) handleSelectCompany(comp);
-          }
-          setIsMemoOpen(true);
-        }}
-      />
-
-      {/* 7. Slide-Over Audit Drawer */}
-      <DisclosureDrawer
-        isOpen={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        metricName={inspectedMetric.name}
-        periodLabel={inspectedMetric.period}
-        formattedValue={inspectedMetric.value}
-        disclosure={inspectedMetric.disclosure}
-      />
-
-      {/* 8. Institutional Research Memo & 2025 Auto-Reconciled Forecast Ledger Modal */}
-      <ResearchMemoModal
-        isOpen={isMemoOpen}
-        onClose={() => setIsMemoOpen(false)}
-        activeCompany={effectiveCompany}
-        onSwitchCompany={(cid) => {
-          const comp = COMPANIES.find((c) => c.id === cid);
-          if (comp) handleSelectCompany(comp);
-        }}
-        onExportIcBrief={handleExportIcBrief}
-      />
-
-      {/* 9. V4.0 Head-to-Head Peer Valuation & Implied Expectation Duel Modal */}
-      <PeerDuelModal
-        isOpen={isPeerDuelOpen}
-        onClose={() => setIsPeerDuelOpen(false)}
-        initialCompanyA={effectiveCompany}
-        defaultInputsMap={defaultInputs}
-        liveQuotes={liveQuotes}
-        onSelectCompanyInLab={handleSelectCompany}
-      />
-
-      {/* 10. Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950 py-6 text-slate-500 text-xs">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-400">Eugene Finance</span>
-            <span>·</span>
-            <span>公司经营、估值与市场隐含预期实验室 (v4.5 个人投研工作台与全链路闭环版)</span>
-          </div>
-          <div className="flex items-center gap-4 text-[11px] font-mono">
-            <span>SEC EDGAR XBRL &amp; 在线快报覆盖</span>
-            <span>三曲线分部DCF &amp; 30秒投决诊断</span>
-            <span>个人研报工作台 &amp; 2026预测对账</span>
-          </div>
-        </div>
-      </footer>
+      {showSidePanel && <div className="wb-mobile-bar"><button className="wb-button wb-primary" onClick={showAssumptions}><SlidersHorizontal size={17}/> 调整估值假设</button></div>}
     </div>
-  );
-};
+
+    <div className="wb-feedback" aria-live="polite" role="status">
+      {message && <div key={message} className="wb-toast">{message}<button aria-label="关闭操作提示" onClick={() => setMessage('')}>×</button></div>}
+    </div>
+
+    <WorkbenchDialog open={overlay === 'assumptions'} onClose={closeOverlay} title="调整估值假设" sheet>{assumptions}</WorkbenchDialog>
+    <WorkbenchDialog open={overlay === 'save'} onClose={closeOverlay} title="保存当前场景">
+      <form className="wb-dialog-form" onSubmit={saveScenario}>
+        <label>场景名称<input aria-label="场景名称" maxLength={60} required value={name} onChange={event => setName(event.target.value)} placeholder="例如：毛利率修复" /></label>
+        <label>研究判断（选填）<textarea aria-label="研究判断（选填）" rows={3} maxLength={3000} value={note} onChange={event => setNote(event.target.value)} /></label>
+        <p className="wb-muted">{company.ticker} · {baseline?.periodEnd} · 固定输入价格 {money(price)}</p>
+        {error && <p role="alert" className="wb-field-error">{error}</p>}
+        <button className="wb-button wb-primary" disabled={!name.trim() || !context} type="submit">{saveForPrediction ? '保存并创建预测' : '保存为新场景'}</button>
+      </form>
+    </WorkbenchDialog>
+    <WorkbenchDialog open={overlay === 'share'} onClose={closeOverlay} title="分享场景快照">
+      {share && <div className="wb-dialog-form">
+        <p>链接包含 {company.ticker} 的财报版本、估值假设、模型摘要和固定输入价 {money(share.snapshot.price)}。</p>
+        {share.privateNote && <label className="wb-share-note"><input type="checkbox" checked={includeNote} onChange={event => {
+          const include = event.target.checked;
+          setIncludeNote(include);
+          setShare({ ...share, url: scenarioUrl({ ...share.snapshot, note: include ? share.privateNote : undefined }, location.href) });
+        }} /> 在链接中包含研究判断</label>}
+        <input aria-label="场景分享链接" readOnly value={share.url} onFocus={event => event.target.select()} />
+        {share.copyFailed && <p role="alert" className="wb-field-error">无法访问剪贴板。请选中链接并手动复制。</p>}
+        <button className="wb-button wb-primary" onClick={() => void copyShare()}><Link size={15}/> 复制链接</button>
+      </div>}
+    </WorkbenchDialog>
+    <WorkbenchDialog open={overlay === 'archive'} onClose={closeOverlay} title="原版估值报告">
+      {archiveItem && <Suspense fallback={panelLoading}><ArchivedReport item={archiveItem} onRecompute={() => recomputeArchive(archiveItem)}
+        onPrediction={() => createPrediction(archiveItem)} /></Suspense>}
+    </WorkbenchDialog>
+
+    {overlay === 'command' && <WorkbenchOverlay label="快速搜索" onClose={closeOverlay}>
+      <CommandPaletteModal isOpen onClose={closeOverlay} onSelectCompany={selectCompany} onSelectStage={navigateStage}
+        onOpenMemos={id => {
+          const next = COMPANIES.find(item => item.id === id);
+          if (next) selectCompany(next);
+          navigate('research');
+        }} />
+    </WorkbenchOverlay>}
+    {overlay === 'disclosure' && inspection && <WorkbenchOverlay label="披露来源" onClose={closeOverlay}>
+      <DisclosureDrawer isOpen onClose={closeOverlay} metricName={inspection.name} periodLabel={inspection.period}
+        formattedValue={inspection.value} disclosure={inspection.source} />
+    </WorkbenchOverlay>}
+    {overlay === 'memo' && <WorkbenchOverlay label="历史研究模板" onClose={closeOverlay}>
+      <Suspense fallback={panelLoading}><ResearchMemoModal isOpen onClose={closeOverlay} activeCompany={context?.company ?? company}
+        onSwitchCompany={id => { const next = COMPANIES.find(item => item.id === id); if (next) selectCompany(next); }}
+        onExportIcBrief={exportReport} /></Suspense>
+    </WorkbenchOverlay>}
+    {overlay === 'peer' && context && <WorkbenchOverlay label="双公司对比" onClose={closeOverlay}>
+      <PeerDuelModal activeContext={context} isOpen onClose={closeOverlay} initialCompanyA={context.company}
+        defaultInputsMap={DEFAULT_FORECASTS} liveQuotes={quoteMap} onSelectCompanyInLab={selectCompany} />
+    </WorkbenchOverlay>}
+  </div>;
+}

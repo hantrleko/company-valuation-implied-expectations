@@ -1,0 +1,1170 @@
+[
+  {
+    "id": "tsla-FY2024-0001628280-25-003063",
+    "companyId": "tsla",
+    "fiscalYear": 2024,
+    "periodStart": "2024-01-01",
+    "periodEnd": "2024-12-31",
+    "availableFrom": "2025-01-30",
+    "currency": "USD",
+    "securityUnit": "ordinary share",
+    "shareBasis": "as-filed",
+    "fields": {
+      "totalRevenue": {
+        "value": 97690.0,
+        "unit": "USD million",
+        "tag": "us-gaap:Revenues",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "costOfGoodsSold": {
+        "value": 80240.0,
+        "unit": "USD million",
+        "tag": "us-gaap:CostOfRevenue",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "operatingProfit": {
+        "value": 7076.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "netIncome": {
+        "value": 7091.0,
+        "unit": "USD million",
+        "tag": "us-gaap:NetIncomeLoss",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "operatingCashFlow": {
+        "value": 14923.0,
+        "unit": "USD million",
+        "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "capex": {
+        "value": 11339.0,
+        "unit": "USD million",
+        "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "cashAndEquivalents": {
+        "value": 16139.0,
+        "unit": "USD million",
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "shortTermInvestments": {
+        "value": 20424.0,
+        "unit": "USD million",
+        "tag": "us-gaap:ShortTermInvestments",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "debtCurrent": {
+        "value": 2343.0,
+        "unit": "USD million",
+        "tag": "us-gaap:DebtCurrent",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "debtNoncurrent": {
+        "value": 5535.0,
+        "unit": "USD million",
+        "tag": "us-gaap:LongTermDebt",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "sharesOutstanding": {
+        "value": 3216.0,
+        "unit": "million shares",
+        "tag": "us-gaap:CommonStockSharesOutstanding",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "basicWeightedShares": {
+        "value": 3197.0,
+        "unit": "million shares",
+        "tag": "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "dilutedWeightedShares": {
+        "value": 3498.0,
+        "unit": "million shares",
+        "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "rdExpense": {
+        "value": 4540.0,
+        "unit": "USD million",
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "sgaExpense": {
+        "value": 5150.0,
+        "unit": "USD million",
+        "tag": "us-gaap:SellingGeneralAndAdministrativeExpense",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "depreciationAmortization": {
+        "value": null,
+        "status": "unresolved",
+        "candidateTags": [
+          "DepreciationDepletionAndAmortization",
+          "DepreciationDepletionAndAmortizationPropertyPlantAndEquipment"
+        ]
+      },
+      "depreciationExpense": {
+        "value": 4120.0,
+        "unit": "USD million",
+        "tag": "us-gaap:Depreciation",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "financeLeaseLiabilities": {
+        "value": 335.0,
+        "unit": "USD million",
+        "tag": "us-gaap:FinanceLeaseLiability",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "financeLeaseCurrent": {
+        "value": 113.0,
+        "unit": "USD million",
+        "tag": "us-gaap:FinanceLeaseLiabilityCurrent",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "financeLeaseNoncurrent": {
+        "value": 222.0,
+        "unit": "USD million",
+        "tag": "us-gaap:FinanceLeaseLiabilityNoncurrent",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "operatingLeaseCurrent": {
+        "value": 807.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingLeaseLiabilityCurrent",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "operatingLeaseNoncurrent": {
+        "value": 4603.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingLeaseLiabilityNoncurrent",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "accountsReceivable": {
+        "value": 4418.0,
+        "unit": "USD million",
+        "tag": "us-gaap:AccountsReceivableNetCurrent",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "inventory": {
+        "value": 12017.0,
+        "unit": "USD million",
+        "tag": "us-gaap:InventoryNet",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "accountsPayable": {
+        "value": 12474.0,
+        "unit": "USD million",
+        "tag": "us-gaap:AccountsPayableCurrent",
+        "start": null,
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "source-matched"
+      },
+      "depreciationAmortizationImpairment": {
+        "value": 5368,
+        "unit": "USD million",
+        "tag": "Consolidated Statements of Cash Flows \u00b7 Depreciation, amortization and impairment",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "filed": "2025-01-30",
+        "accession": "0001628280-25-003063",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm",
+        "status": "filing-matched"
+      }
+    },
+    "sourceHash": "c951e0ae2402dd8cf8f39319928adccc4196b997941fe40b0d4d6b8060802db1",
+    "limitations": [
+      "Company Facts source matching is not a completed accounting review.",
+      "Net debt excludes operating leases. TSLA includes disclosed finance leases; NVDA finance lease liability is unresolved.",
+      "Period-end shares are a dated proxy, not current diluted shares."
+    ]
+  },
+  {
+    "id": "tsla-FY2025-0001628280-26-003952",
+    "companyId": "tsla",
+    "fiscalYear": 2025,
+    "periodStart": "2025-01-01",
+    "periodEnd": "2025-12-31",
+    "availableFrom": "2026-01-29",
+    "currency": "USD",
+    "securityUnit": "ordinary share",
+    "shareBasis": "as-filed",
+    "fields": {
+      "totalRevenue": {
+        "value": 94827.0,
+        "unit": "USD million",
+        "tag": "us-gaap:Revenues",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "costOfGoodsSold": {
+        "value": 77733.0,
+        "unit": "USD million",
+        "tag": "us-gaap:CostOfRevenue",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "operatingProfit": {
+        "value": 4355.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "netIncome": {
+        "value": 3794.0,
+        "unit": "USD million",
+        "tag": "us-gaap:NetIncomeLoss",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "operatingCashFlow": {
+        "value": 14747.0,
+        "unit": "USD million",
+        "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "capex": {
+        "value": 8527.0,
+        "unit": "USD million",
+        "tag": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "cashAndEquivalents": {
+        "value": 16513.0,
+        "unit": "USD million",
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "shortTermInvestments": {
+        "value": 27546.0,
+        "unit": "USD million",
+        "tag": "us-gaap:ShortTermInvestments",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "debtCurrent": {
+        "value": 1569.0,
+        "unit": "USD million",
+        "tag": "us-gaap:DebtCurrent",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "debtNoncurrent": {
+        "value": 6584.0,
+        "unit": "USD million",
+        "tag": "us-gaap:LongTermDebt",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "sharesOutstanding": {
+        "value": 3751.0,
+        "unit": "million shares",
+        "tag": "us-gaap:CommonStockSharesOutstanding",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "basicWeightedShares": {
+        "value": 3225.0,
+        "unit": "million shares",
+        "tag": "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "dilutedWeightedShares": {
+        "value": 3528.0,
+        "unit": "million shares",
+        "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "rdExpense": {
+        "value": 6411.0,
+        "unit": "USD million",
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "sgaExpense": {
+        "value": 5834.0,
+        "unit": "USD million",
+        "tag": "us-gaap:SellingGeneralAndAdministrativeExpense",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "depreciationAmortization": {
+        "value": null,
+        "status": "unresolved",
+        "candidateTags": [
+          "DepreciationDepletionAndAmortization",
+          "DepreciationDepletionAndAmortizationPropertyPlantAndEquipment"
+        ]
+      },
+      "depreciationExpense": {
+        "value": 5030.0,
+        "unit": "USD million",
+        "tag": "us-gaap:Depreciation",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "financeLeaseLiabilities": {
+        "value": 223.0,
+        "unit": "USD million",
+        "tag": "us-gaap:FinanceLeaseLiability",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "financeLeaseCurrent": {
+        "value": 71.0,
+        "unit": "USD million",
+        "tag": "us-gaap:FinanceLeaseLiabilityCurrent",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "financeLeaseNoncurrent": {
+        "value": 152.0,
+        "unit": "USD million",
+        "tag": "us-gaap:FinanceLeaseLiabilityNoncurrent",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "operatingLeaseCurrent": {
+        "value": 954.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingLeaseLiabilityCurrent",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "operatingLeaseNoncurrent": {
+        "value": 5389.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingLeaseLiabilityNoncurrent",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "accountsReceivable": {
+        "value": 4576.0,
+        "unit": "USD million",
+        "tag": "us-gaap:AccountsReceivableNetCurrent",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "inventory": {
+        "value": 12392.0,
+        "unit": "USD million",
+        "tag": "us-gaap:InventoryNet",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "accountsPayable": {
+        "value": 13371.0,
+        "unit": "USD million",
+        "tag": "us-gaap:AccountsPayableCurrent",
+        "start": null,
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "source-matched"
+      },
+      "depreciationAmortizationImpairment": {
+        "value": 6148,
+        "unit": "USD million",
+        "tag": "Consolidated Statements of Cash Flows \u00b7 Depreciation, amortization and impairment",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "filed": "2026-01-29",
+        "accession": "0001628280-26-003952",
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "status": "filing-matched"
+      }
+    },
+    "sourceHash": "c951e0ae2402dd8cf8f39319928adccc4196b997941fe40b0d4d6b8060802db1",
+    "limitations": [
+      "Company Facts source matching is not a completed accounting review.",
+      "Net debt excludes operating leases. TSLA includes disclosed finance leases; NVDA finance lease liability is unresolved.",
+      "Period-end shares are a dated proxy, not current diluted shares."
+    ]
+  },
+  {
+    "id": "nvda-FY2024-0001045810-25-000023",
+    "companyId": "nvda",
+    "fiscalYear": 2024,
+    "periodStart": "2023-01-30",
+    "periodEnd": "2024-01-28",
+    "availableFrom": "2025-02-26",
+    "currency": "USD",
+    "securityUnit": "ordinary share",
+    "shareBasis": "post-June-2024-split",
+    "fields": {
+      "totalRevenue": {
+        "value": 60922.0,
+        "unit": "USD million",
+        "tag": "us-gaap:Revenues",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "costOfGoodsSold": {
+        "value": 16621.0,
+        "unit": "USD million",
+        "tag": "us-gaap:CostOfRevenue",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "operatingProfit": {
+        "value": 32972.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "netIncome": {
+        "value": 29760.0,
+        "unit": "USD million",
+        "tag": "us-gaap:NetIncomeLoss",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "operatingCashFlow": {
+        "value": 28090.0,
+        "unit": "USD million",
+        "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "capex": {
+        "value": 1069.0,
+        "unit": "USD million",
+        "tag": "us-gaap:PaymentsToAcquireProductiveAssets",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "cashAndEquivalents": {
+        "value": 7280.0,
+        "unit": "USD million",
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "start": null,
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "shortTermInvestments": {
+        "value": 18704.0,
+        "unit": "USD million",
+        "tag": "us-gaap:MarketableSecuritiesCurrent",
+        "start": null,
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "debtCurrent": {
+        "value": 1250.0,
+        "unit": "USD million",
+        "tag": "us-gaap:DebtCurrent",
+        "start": null,
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "debtNoncurrent": {
+        "value": 8459.0,
+        "unit": "USD million",
+        "tag": "us-gaap:LongTermDebtNoncurrent",
+        "start": null,
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "sharesOutstanding": {
+        "value": 24643.0,
+        "unit": "million shares",
+        "tag": "us-gaap:CommonStockSharesOutstanding",
+        "start": null,
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "basicWeightedShares": {
+        "value": 24690.0,
+        "unit": "million shares",
+        "tag": "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "dilutedWeightedShares": {
+        "value": 24940.0,
+        "unit": "million shares",
+        "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "rdExpense": {
+        "value": 8675.0,
+        "unit": "USD million",
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "sgaExpense": {
+        "value": 2654.0,
+        "unit": "USD million",
+        "tag": "us-gaap:SellingGeneralAndAdministrativeExpense",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "depreciationAmortization": {
+        "value": 1508.0,
+        "unit": "USD million",
+        "tag": "us-gaap:DepreciationDepletionAndAmortization",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "depreciationExpense": {
+        "value": 894.0,
+        "unit": "USD million",
+        "tag": "us-gaap:Depreciation",
+        "start": "2023-01-30",
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "financeLeaseLiabilities": {
+        "value": null,
+        "status": "unresolved",
+        "candidateTags": [
+          "FinanceLeaseLiability"
+        ]
+      },
+      "financeLeaseCurrent": {
+        "value": null,
+        "status": "unresolved",
+        "candidateTags": [
+          "FinanceLeaseLiabilityCurrent"
+        ]
+      },
+      "financeLeaseNoncurrent": {
+        "value": null,
+        "status": "unresolved",
+        "candidateTags": [
+          "FinanceLeaseLiabilityNoncurrent"
+        ]
+      },
+      "operatingLeaseCurrent": {
+        "value": 228.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingLeaseLiabilityCurrent",
+        "start": null,
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "operatingLeaseNoncurrent": {
+        "value": 1119.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingLeaseLiabilityNoncurrent",
+        "start": null,
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "accountsReceivable": {
+        "value": 9999.0,
+        "unit": "USD million",
+        "tag": "us-gaap:AccountsReceivableNetCurrent",
+        "start": null,
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "inventory": {
+        "value": 5282.0,
+        "unit": "USD million",
+        "tag": "us-gaap:InventoryNet",
+        "start": null,
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "accountsPayable": {
+        "value": 2699.0,
+        "unit": "USD million",
+        "tag": "us-gaap:AccountsPayableCurrent",
+        "start": null,
+        "end": "2024-01-28",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      }
+    },
+    "sourceHash": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff",
+    "limitations": [
+      "Company Facts source matching is not a completed accounting review.",
+      "Net debt excludes operating leases. TSLA includes disclosed finance leases; NVDA finance lease liability is unresolved.",
+      "Period-end shares are a dated proxy, not current diluted shares."
+    ]
+  },
+  {
+    "id": "nvda-FY2025-0001045810-25-000023",
+    "companyId": "nvda",
+    "fiscalYear": 2025,
+    "periodStart": "2024-01-29",
+    "periodEnd": "2025-01-26",
+    "availableFrom": "2025-02-26",
+    "currency": "USD",
+    "securityUnit": "ordinary share",
+    "shareBasis": "post-June-2024-split",
+    "fields": {
+      "totalRevenue": {
+        "value": 130497.0,
+        "unit": "USD million",
+        "tag": "us-gaap:Revenues",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "costOfGoodsSold": {
+        "value": 32639.0,
+        "unit": "USD million",
+        "tag": "us-gaap:CostOfRevenue",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "operatingProfit": {
+        "value": 81453.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "netIncome": {
+        "value": 72880.0,
+        "unit": "USD million",
+        "tag": "us-gaap:NetIncomeLoss",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "operatingCashFlow": {
+        "value": 64089.0,
+        "unit": "USD million",
+        "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "capex": {
+        "value": 3236.0,
+        "unit": "USD million",
+        "tag": "us-gaap:PaymentsToAcquireProductiveAssets",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "cashAndEquivalents": {
+        "value": 8589.0,
+        "unit": "USD million",
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "start": null,
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "shortTermInvestments": {
+        "value": 34621.0,
+        "unit": "USD million",
+        "tag": "us-gaap:MarketableSecuritiesCurrent",
+        "start": null,
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "debtCurrent": {
+        "value": 0.0,
+        "unit": "USD million",
+        "tag": "us-gaap:DebtCurrent",
+        "start": null,
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "debtNoncurrent": {
+        "value": 8463.0,
+        "unit": "USD million",
+        "tag": "us-gaap:LongTermDebtNoncurrent",
+        "start": null,
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "sharesOutstanding": {
+        "value": 24477.0,
+        "unit": "million shares",
+        "tag": "us-gaap:CommonStockSharesOutstanding",
+        "start": null,
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "basicWeightedShares": {
+        "value": 24555.0,
+        "unit": "million shares",
+        "tag": "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "dilutedWeightedShares": {
+        "value": 24804.0,
+        "unit": "million shares",
+        "tag": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "rdExpense": {
+        "value": 12914.0,
+        "unit": "USD million",
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "sgaExpense": {
+        "value": 3491.0,
+        "unit": "USD million",
+        "tag": "us-gaap:SellingGeneralAndAdministrativeExpense",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "depreciationAmortization": {
+        "value": 1864.0,
+        "unit": "USD million",
+        "tag": "us-gaap:DepreciationDepletionAndAmortization",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "depreciationExpense": {
+        "value": 1300.0,
+        "unit": "USD million",
+        "tag": "us-gaap:Depreciation",
+        "start": "2024-01-29",
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "financeLeaseLiabilities": {
+        "value": null,
+        "status": "unresolved",
+        "candidateTags": [
+          "FinanceLeaseLiability"
+        ]
+      },
+      "financeLeaseCurrent": {
+        "value": null,
+        "status": "unresolved",
+        "candidateTags": [
+          "FinanceLeaseLiabilityCurrent"
+        ]
+      },
+      "financeLeaseNoncurrent": {
+        "value": null,
+        "status": "unresolved",
+        "candidateTags": [
+          "FinanceLeaseLiabilityNoncurrent"
+        ]
+      },
+      "operatingLeaseCurrent": {
+        "value": 288.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingLeaseLiabilityCurrent",
+        "start": null,
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "operatingLeaseNoncurrent": {
+        "value": 1519.0,
+        "unit": "USD million",
+        "tag": "us-gaap:OperatingLeaseLiabilityNoncurrent",
+        "start": null,
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "accountsReceivable": {
+        "value": 23065.0,
+        "unit": "USD million",
+        "tag": "us-gaap:AccountsReceivableNetCurrent",
+        "start": null,
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "inventory": {
+        "value": 10080.0,
+        "unit": "USD million",
+        "tag": "us-gaap:InventoryNet",
+        "start": null,
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      },
+      "accountsPayable": {
+        "value": 6310.0,
+        "unit": "USD million",
+        "tag": "us-gaap:AccountsPayableCurrent",
+        "start": null,
+        "end": "2025-01-26",
+        "filed": "2025-02-26",
+        "accession": "0001045810-25-000023",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "status": "source-matched"
+      }
+    },
+    "sourceHash": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff",
+    "limitations": [
+      "Company Facts source matching is not a completed accounting review.",
+      "Net debt excludes operating leases. TSLA includes disclosed finance leases; NVDA finance lease liability is unresolved.",
+      "Period-end shares are a dated proxy, not current diluted shares."
+    ]
+  }
+]

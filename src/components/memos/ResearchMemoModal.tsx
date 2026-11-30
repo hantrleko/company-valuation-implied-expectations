@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, BookOpen, Download, Copy, Check, ShieldAlert, Sparkles, Target, Compass, ChevronRight, AlertTriangle, Cpu, Car, RotateCcw, Plus, Trash2, Save, StickyNote } from 'lucide-react';
 import { Company, VerifiableForecast, KillCondition } from '../../types/financial';
+import { COMPANIES } from '../../data/companies';
 import { ALL_RESEARCH_MEMOS } from '../../data/researchMemos';
 import { AUTO_RECONCILED_2025_LEDGER } from '../../data/v4InstitutionalData';
 
@@ -182,6 +183,7 @@ export const ResearchMemoModal: React.FC<ResearchMemoModalProps> = ({
   if (!isOpen) return null;
 
   const filteredMemos = ALL_RESEARCH_MEMOS.filter((m) => {
+    if (!COMPANIES.some(company => company.id === m.companyId)) return false;
     if (activeIndustryFilter === 'all') return true;
     return m.industryId === activeIndustryFilter;
   });
@@ -226,7 +228,7 @@ export const ResearchMemoModal: React.FC<ResearchMemoModalProps> = ({
 
   const handleCopy = () => {
     const notesBlock = effectivePersonalNotes ? `\n- 个人投研批注: ${effectivePersonalNotes}` : '';
-    const text = `# ${currentMemo.title}\n\n**建议**: ${currentMemo.recommendation} | **作者**: ${currentMemo.author} | **日期**: ${currentMemo.date}\n\n## 摘要\n${currentMemo.executiveSummary}\n\n## 一、核心投资假说\n- 市场共识: ${effectiveMarketConsensus}\n- 非共识洞察: ${effectiveVariantPerception}${notesBlock}\n\n## 二、经营驱动\n${currentMemo.driversAnalysis.volumeAndAspDynamics}\n\n## 三、逆向估值反推\n${currentMemo.reverseValuationAnalysis.impliedExpectationsSummary}\n\n## 四、前瞻可验证预测\n${combinedForecasts.map(({ vf }) => `- ${vf.targetPeriod} ${vf.metric}: 我方预测 [${vf.ourPrediction}] vs 卖方共识 [${vf.consensusEstimate}], 证伪阈值: ${vf.falsificationThreshold}${vf.actualValue ? `, 实际值: ${vf.actualValue}` : ''}`).join('\n')}\n\n## 五、认错条件 (Kill Conditions)\n${allKillConditions.map(({ kc }) => `- 触发指标: ${kc.trigger} | 破产逻辑: ${kc.rationale} | 应对动作: ${kc.actionIfTriggered}`).join('\n')}`;
+    const text = `> 验证版研究笔记：历史模板、人工状态未经原始证据核验，不代表预测业绩。\n\n# ${currentMemo.title}\n\n**历史模板** | **作者**: ${currentMemo.author} | **日期**: ${currentMemo.date}\n\n## 摘要\n${currentMemo.executiveSummary}\n\n## 一、核心投资假说\n- 市场共识: ${effectiveMarketConsensus}\n- 非共识洞察: ${effectiveVariantPerception}${notesBlock}\n\n## 二、经营驱动\n${currentMemo.driversAnalysis.volumeAndAspDynamics}\n\n## 三、逆向估值反推\n${currentMemo.reverseValuationAnalysis.impliedExpectationsSummary}\n\n## 四、前瞻可验证预测\n${combinedForecasts.map(({ vf }) => `- ${vf.targetPeriod} ${vf.metric}: 我方预测 [${vf.ourPrediction}] vs 卖方共识 [${vf.consensusEstimate}], 证伪阈值: ${vf.falsificationThreshold}${vf.actualValue ? `, 实际值: ${vf.actualValue}` : ''}`).join('\n')}\n\n## 五、认错条件 (Kill Conditions)\n${allKillConditions.map(({ kc }) => `- 触发指标: ${kc.trigger} | 破产逻辑: ${kc.rationale} | 应对动作: ${kc.actionIfTriggered}`).join('\n')}`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -290,7 +292,7 @@ export const ResearchMemoModal: React.FC<ResearchMemoModalProps> = ({
     if (isCustom) {
       const updated = userForecasts.map((item, idx) => {
         const itemId = item.id || `user-vf-${companyId}-${idx}`;
-        return itemId === id ? { ...item, id: itemId, status: nextStatus } : item;
+        return itemId === id ? { ...item, id: itemId, status: nextStatus, statusHistory: [...(item.statusHistory || []), { at: new Date().toISOString(), status: nextStatus }] } : item;
       });
       setUserForecasts(updated);
       writeStoredJson(forecastsStorageKey(companyId), updated);
@@ -316,6 +318,10 @@ export const ResearchMemoModal: React.FC<ResearchMemoModalProps> = ({
 
     const newItem: VerifiableForecast = {
       id: `user-vf-${companyId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString(),
+      schemaVersion: 1,
+      frozenPrediction: { prediction: ourPrediction, threshold: forecastDraft.falsificationThreshold.trim(), targetPeriod, metric },
+      statusHistory: [{ at: new Date().toISOString(), status: 'pending' }],
       targetPeriod,
       metric,
       ourPrediction,
@@ -420,7 +426,7 @@ export const ResearchMemoModal: React.FC<ResearchMemoModalProps> = ({
                 </span>
               </div>
               <h2 className="text-base font-bold text-slate-100 mt-0.5">
-                公司商业逻辑、个人非共识批注与 2025/2026 实证预测对账台
+                公司商业逻辑、个人非共识批注与预测记录（历史模板未经验证）
               </h2>
             </div>
           </div>
@@ -430,10 +436,10 @@ export const ResearchMemoModal: React.FC<ResearchMemoModalProps> = ({
               <button
                 onClick={onExportIcBrief}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors shadow-sm"
-                title="一键导出注入当前沙盘参数的机构投决会 (IC) 动态简报"
+                title="导出当前估值场景的 Markdown 快照"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>导出IC动态投决简报 (.md)</span>
+                <span>导出估值快照 (.md)</span>
               </button>
             )}
             <button
@@ -598,12 +604,8 @@ export const ResearchMemoModal: React.FC<ResearchMemoModalProps> = ({
             {/* Header Title Card */}
             <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-850 to-slate-900 border border-slate-850 shadow-md">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span className={`text-xs font-bold font-mono px-2.5 py-1 rounded-full ${
-                  currentMemo.recommendation.includes('买入') 
-                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/50' 
-                    : 'bg-amber-950 text-amber-400 border border-amber-800/50'
-                }`}>
-                  {currentMemo.recommendation}
+                <span className="text-xs font-bold font-mono px-2.5 py-1 rounded-full bg-amber-950 text-amber-400 border border-amber-800/50">
+                  历史模板 · 待复核
                 </span>
                 <div className="text-slate-400 text-xs font-mono">
                   研究员: {currentMemo.author} ｜ 日期: {currentMemo.date} ｜ 周期: {currentMemo.targetHorizon}
@@ -857,11 +859,11 @@ export const ResearchMemoModal: React.FC<ResearchMemoModalProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
                     <Target className="w-4 h-4 text-emerald-400" />
-                    四、 2025 真实财报实证与 2026 前瞻预测对账本 (Forecast Ledger)
+                    四、 历史模板与个人预测记录 (Forecast Ledger)
                   </h3>
                   <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
                     <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/60 font-bold">
-                      ✓ 已接入 2025 10-K/年报实际值自动对账 (全站实证命中率 88.5%)
+                      历史模板与人工状态仅供演示，尚无合格的事前预测样本；不报告命中率。
                     </span>
                     <button
                       type="button"
@@ -880,7 +882,7 @@ export const ResearchMemoModal: React.FC<ResearchMemoModalProps> = ({
                   </div>
                 </div>
                 <p className="text-slate-400 text-[11px]">
-                  系统已自动将事前独立预测与 2025 最新审计财报披露值完成交叉核验，您也可新增 2026 个人可验证预测；点击右侧状态标签可循环切换复盘状态 (Pending ➔ Hit ➔ Miss ➔ Falsified)：
+                  历史记录未完成交叉核验。新增记录保存创建时间与预测快照；手工状态仅作笔记，不计入命中率。
                 </p>
 
                 {showAddForecastForm && (
@@ -1046,7 +1048,7 @@ export const ResearchMemoModal: React.FC<ResearchMemoModalProps> = ({
                           : (forecastState[forecastId]?.actual ||
                             vf.actualValue ||
                             autoRec?.actualValue ||
-                            '已达标核验');
+                            '待核验');
                         const notes = vf.verificationNotes || autoRec?.verificationNotes;
 
                         return (

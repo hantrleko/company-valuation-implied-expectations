@@ -1,0 +1,113 @@
+name: Refresh SEC research data
+
+on:
+  schedule:
+    - cron: '17 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sec-research-refresh
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    env:
+      SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check EDGAR and build candidate
+        id: refresh
+        run: |
+          if [ -z "$SEC_USER_AGENT" ]; then
+            echo 'SEC refresh is waiting for the SEC_USER_AGENT repository variable.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python scripts/refresh_research_sources.py --out-dir "$RUNNER_TEMP/research-candidate"
+          jq -r '"changed=" + (.changed | tostring)' "$RUNNER_TEMP/research-candidate/refresh-summary.json" >> "$GITHUB_OUTPUT"
+          jq -r '.companies | to_entries[] | [.key, ([.value[].status] | join(", "))] | @tsv' \
+            "$RUNNER_TEMP/research-candidate/refresh-summary.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the check report
+        if: always() && env.SEC_USER_AGENT != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: sec-refresh-summary
+          path: ${{ runner.temp }}/research-candidate/refresh-summary.json
+      - name: Test refresh and SEC period gates
+        if: env.SEC_USER_AGENT != ''
+        run: python -m unittest discover -s tests -p 'test_research_refresh.py'
+      - name: Verify revised snapshots
+        if: steps.refresh.outputs.changed == 'true'
+        run: |
+          cp -a "$RUNNER_TEMP/research-candidate/data/sources/." data/sources/
+          cp "$RUNNER_TEMP/research-candidate/src/data/researchFacts.json" src/data/researchFacts.json
+          python scripts/build_research_data.py --check
+      - uses: actions/setup-node@v4
+        if: steps.refresh.outputs.changed == 'true'
+        with:
+          node-version: 20
+          cache: npm
+      - name: Validate the application with the refreshed facts
+        if: steps.refresh.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Keep the verified data candidate
+        if: steps.refresh.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-sec-research-update
+          path: |
+            ${{ runner.temp }}/research-candidate/data/sources/
+            ${{ runner.temp }}/research-candidate/src/data/researchFacts.json
+            ${{ runner.temp }}/research-candidate/refresh-summary.json
+    outputs:
+      changed: ${{ steps.refresh.outputs.changed }}
+
+  propose-update:
+    needs: candidate
+    if: needs.candidate.outputs.changed == 'true' && github.ref_name == github.event.repository.default_branch && vars.SEC_OPEN_UPDATE_PR == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-sec-research-update
+          path: ${{ runner.temp }}/research-candidate
+      - name: Propose verified data updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$(git ls-remote origin "refs/heads/$BASE_BRANCH" | cut -f1)" != "$GITHUB_SHA" ]; then
+            exit 0
+          fi
+          cp -a "$RUNNER_TEMP/research-candidate/data/sources/." data/sources/
+          cp "$RUNNER_TEMP/research-candidate/src/data/researchFacts.json" src/data/researchFacts.json
+          hash="$(git hash-object src/data/researchFacts.json | cut -c1-16)"
+          branch="data/sec-$hash"
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sources src/data/researchFacts.json
+          git commit -m "Refresh verified SEC research data"
+          if ! git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            git push origin "$branch"
+          fi
+          if [ "$(gh pr list --head "$branch" --state all --json number --jq 'length')" = '0' ]; then
+            {
+              cat "$RUNNER_TEMP/research-candidate/refresh-summary.json"
+            } > "$RUNNER_TEMP/sec-update-summary.txt"
+            gh pr create --base "$BASE_BRANCH" --head "$branch" --title "Refresh verified SEC research data" \
+              --body-file "$RUNNER_TEMP/sec-update-summary.txt"
+          fi
