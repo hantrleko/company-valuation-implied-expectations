@@ -1,6 +1,17 @@
 # 英伟达、AMD、博通的滚动四季研究
 
-## 日常使用
+## 线上更新与历史对比
+
+从[产业利润池](https://hantrleko.github.io/industry-profit-pool/expectations/rolling/)或[公司估值台](https://hantrleko.github.io/company-valuation-implied-expectations/?page=rolling)进入。两边读取[同一份公开归档](https://github.com/hantrleko/company-valuation-implied-expectations/blob/rolling-data/us3.json)。**云端收盘日** 是价格日期，**源站核验** 是最近一次成功检查的美东时间。点 **核验记录** 可以查流水线及本次估值摘要。
+
+- **日常看研究**　打开页面时自动读取公开历史。点 **同步数据并重跑** 会重新下载、校验并按原始假设复算三家公司。任何人都能用，无需登录。若有更新，先看 **上次不同财报**，再切回上一版，分辨财报变化和单纯股价变化。
+- **维护者取新数据**　在装有 Node.js、已通过 `gh auth login` 登录且有估值仓库写权限的 Windows 电脑上，双击所在项目的 [Update-Online.cmd](../Update-Online.cmd)。只需运行一边，脚本就会在 GitHub 发起一次更新，打开对应网页，跟踪任务并在成功后自动同步。它不会上传本机研究、配置或浏览器草稿。
+- **只用网页**　展开 **从源站更新财报和收盘价 · 维护者**，前往 [GitHub Actions](https://github.com/hantrleko/company-valuation-implied-expectations/actions/workflows/refresh-rolling.yml)，选 `main` 和 **Run workflow**，成功后回到任一页面点同步。[GitHub 对任务发起人要求写权限](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)。也可在维护者面板展开 **在本页发起一次云端取数**，仅使用限定到估值仓库、具备 [Actions 读写权限](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)的短期细粒度令牌，在可信设备上提交。页面将本次请求直发 GitHub API，提交时清空输入，不存储令牌。不要使用长期或全账户令牌。首选双击脚本或官方入口。
+- **查看进度**　发起后可复制含 `job` 的任务页链接在其他设备继续查看，链接仅含公开任务编号。停止等待或关闭页面不会取消云端任务。若等待超时，先查看任务结果，再同步或重试。
+
+GitHub Pages 承载界面和浏览器复算。估值仓库的手动工作流先只读收集公开财报和同日收盘价，通过勾稽后在独立任务复算并向 `rolling-data` 分支追加核验记录。没有定时触发器，无需 SEC 标识或行情密钥。相同输入只更新核验时间和任务编号，不重复增加研究版本。没有新报告也能按新收盘日生成版本。旧日期、缺失报价、回退报告、解析异常或模型无解时，继续保留上次成功版本。页面会提示尚缺最近计划收盘日或暂时无法读取归档。内置基准仍可回看。公开归档与本机正式历史分开，不会自动上传或合并私人数据。
+
+## 本机更新与日常使用
 
 双击[利润池启动器](../../industry-profit-pool/Start-Research.cmd)或[估值台启动器](../../company-valuation-implied-expectations/Start-Research.cmd)，保持启动窗口打开。两个入口共用一份本机研究历史，第二次打开会复用服务。
 
@@ -32,7 +43,7 @@
 
 缺少价格、日期不一致、来源退回旧期、页面结构变化、勾稽失败、网络中断或第二个窗口同时更新，都会给出提示并保留原研究。行情尚未完成更新时，稍后重试即可。源站变更版式、新拆股、财年重置或新修订可能需要人工复核。SEC 适配器会拦下未核对的修订。已单独核对 [AMD 2025 年报的 10-K/A](https://ir.amd.com/financial-information/sec-filings/content/0000002488-26-000021/amd-20251227.htm)，该文件更正了管理层讨论中的销量与均价增幅描述，相关合并报表数值不变。
 
-静态站点或分端口预览只能回看和导入，实时更新需要本机合并服务。服务仅绑定 `127.0.0.1`。关闭启动窗口即可停止该次启动的本机服务。没有后台定时更新、公共上传或自动交易。
+除上述两个正式线上地址外，独立静态预览或分端口预览只支持回看和导入。本机实时更新服务仅绑定 `127.0.0.1`。关闭启动窗口即可停止该次启动的本机服务。没有后台定时更新、公共上传或自动交易。
 
 ## 可选 SEC 直连
 

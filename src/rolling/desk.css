@@ -208,3 +208,17 @@
  .ru .ru-print-data table td,.ru .ru-print-data table th{font-size:11px;padding:6px 3px}
  .ru .ru-print-data a{font-size:inherit}
 }
+
+.ru-cloud{font-size:13px;color:var(--ru-dim);line-height:1.65;margin:5px 0 12px;overflow-wrap:anywhere}
+.ru-cloud-info,.ru-cloud-job,.ru-auth{display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px}
+.ru-cloud-info b{color:var(--ru-ink)}
+.ru-cloud-dot{display:inline-block;border-radius:50%;width:8px;height:8px;margin-right:8px;background:var(--ru-amd)}
+.ru-cloud-dot[data-ok=true]{background:var(--ru-nvda)}
+.ru-cloud-job{background:var(--ru-wash);color:var(--ru-accent);padding:10px;margin-top:7px;border-radius:6px}
+.ru-owner{margin-top:6px}
+.ru-owner[open]{padding:11px 14px;border-radius:7px;background:var(--ru-paper);border:1px solid var(--ru-line)}
+.ru-owner summary{padding:2px 0}
+.ru-owner p,.ru-owner details,.ru-auth{margin-top:8px}
+.ru .ru-auth input{width:min(305px,100%);max-width:100%;color:var(--ru-ink);font:inherit;border-radius:6px;border:1px solid var(--ru-line);padding:8px;background:var(--ru-soft)}
+@media(max-width:620px){.ru-cloud{font-size:12px}.ru-auth button{width:100%}.ru .ru-auth input{width:100%}}
+@media print{.ru .ru-cloud{display:none}}

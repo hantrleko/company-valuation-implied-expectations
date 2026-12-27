@@ -7,6 +7,7 @@ export default function RollingPage() {
   const [en,setEN]=useState(new URLSearchParams(location.search).get('lang')==='en')
   const pool=new URL('/industry-profit-pool/expectations/rolling',location.origin)
   if (['127.0.0.1','localhost','[::1]'].includes(location.hostname) && location.port==='5176') pool.port='43123'
+  if (location.origin==='https://hantrleko.github.io') pool.pathname+='/'
   pool.hash=en?'l=en':'l=zh'
   const back='./?ticker='
   return <div className="workbench wb-rolling">

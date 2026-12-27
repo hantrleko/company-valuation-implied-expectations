@@ -1,5 +1,7 @@
 # 估值工作台
 
+[线上三家公司估值与历史对比](https://hantrleko.github.io/company-valuation-implied-expectations/?page=rolling) 与 [产业利润池](https://hantrleko.github.io/industry-profit-pool/expectations/rolling/) 共用核验记录。访客点 **同步数据并重跑**。维护者双击 [Update-Online.cmd](Update-Online.cmd) 或[手动运行云端取数](https://github.com/hantrleko/company-valuation-implied-expectations/actions/workflows/refresh-rolling.yml)。[更新与权限说明](docs/rolling-study.md)。
+
 双击本项目的 [Start-Research.cmd](Start-Research.cmd)，在[公司估值工作台](http://127.0.0.1:43124/company-valuation-implied-expectations/?page=rolling)一键更新 NVDA、AMD、AVGO 的滚动四季、同日收盘价和历史对比。两台共用本机归档。[来源、计算和备份](docs/rolling-study.md)。
 
 运行 `npm run dev` 打开 TSLA、NVDA、AMD 和 AVGO 工作台。在顶部选择财报和研究日，查看当时可用的报告、收盘价和折现结果。最新披露可直接打开 TTM 经营数据、股数等缺口及原始来源。双公司对比支持任意两家已接入公司，也支持使用共同研究日比较各自的完整 TTM。

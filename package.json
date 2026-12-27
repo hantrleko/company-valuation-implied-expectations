@@ -12,6 +12,7 @@
     "test:industry": "tsx scripts/industry-acceptance.js",
     "test:comparison": "tsx scripts/comparison-acceptance.js",
     "test:rolling": "tsx scripts/rolling-acceptance.js",
+    "test:pages": "tsx scripts/pages-acceptance.js",
     "generate:industry": "tsx scripts/export-industry-facts.ts",
     "check:industry": "tsx scripts/export-industry-facts.ts --check && tsx scripts/check-comparison.ts",
     "verify:data": "python scripts/build_research_data.py --check"
