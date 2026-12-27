@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { newYork } from '../industry/contract'
-import { inspectJob, loadPublication, startPublication } from './cloud'
+import { inspectJob, loadPublication, readRun, startPublication } from './cloud'
 import { completedSession, runURL, validJob, workflowURL, type PublishedHistory } from './publication'
 import type { Translate } from './Analysis'
 
@@ -38,6 +38,7 @@ export default function OnlineUpdate({t,feed,disabled,job,setJob,apply}:Props) {
     let timer:number|undefined
     const start=Date.now()
     let ticks=0
+    let nextReceipt=0
     let status:Awaited<ReturnType<typeof inspectJob>>='unknown'
     function finish(message:string){
       if(signal.aborted)return
@@ -47,6 +48,11 @@ export default function OnlineUpdate({t,feed,disabled,job,setJob,apply}:Props) {
     async function check(){
       try{
         // The execution ID is checked in the verified data, even if the Actions read API is rate limited.
+        if(feed?.metadata.job===job){
+          apply(feed)
+          finish('')
+          return
+        }
         if(ticks%3===0)status=await inspectJob(job,signal)
         if(signal.aborted)return
         if(status==='failed'||status==='unrelated'){
@@ -54,9 +60,17 @@ export default function OnlineUpdate({t,feed,disabled,job,setJob,apply}:Props) {
           return
         }
         setState(status)
-        const result=await loadPublication(signal,status!=='success')
+        // A rate-limited visitor can still verify this run without ever using a private token.
+        // Give the collector time to publish before probing a path that may not exist yet.
+        const due=status==='success'||(status==='unknown'&&Date.now()-start>=90_000)
+        let result=await loadPublication(signal,status!=='success').catch(()=>null)
         if(signal.aborted)return
-        if(result.metadata.job===job || (status==='success'&&BigInt(result.metadata.job)>BigInt(job))) {
+        if(due&&Date.now()>=nextReceipt&&(!result||BigInt(result.metadata.job)<BigInt(job))){
+          nextReceipt=Date.now()+60_000
+          result=await readRun(job,signal)
+          if(signal.aborted)return
+        }
+        if(result&&(result.metadata.job===job || (status==='success'&&BigInt(result.metadata.job)>BigInt(job)))) {
           try{apply(result)}catch{finish('线上归档未通过校验，保留原版本。 / Archive verification failed.');return}
           finish('')
           return
@@ -99,6 +113,7 @@ export default function OnlineUpdate({t,feed,disabled,job,setJob,apply}:Props) {
     {active&&<div className="ru-cloud-job" role="status">
       <span>{state==='success'?t('取数已完成，等待归档同步…','Fetching published archive…'):
         state==='queued'?t('云端任务已排队…','Cloud job queued…'):
+        state==='unknown'?t('任务状态暂不可读，正按任务编号等待核验结果…','Status unavailable. Checking for this run’s verified result…'):
         t('正在核对三家财报和收盘价，完成后自动重跑…','Checking inputs. Results will update here once published…')}</span>
       <a href={runURL(job)} target="_blank" rel="noopener noreferrer">{t('查看任务','Track run')} ↗</a>
       <button type="button" onClick={()=>setJob('')}>{t('停止等待','Stop watching')}</button>

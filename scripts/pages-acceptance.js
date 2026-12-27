@@ -26,7 +26,7 @@ const types={'.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.j
 const browser=await chromium.launch({headless:true,executablePath:process.env.WORKBENCH_CHROMIUM || (existsSync(chrome)?chrome:undefined)})
 const context=await browser.newContext({locale:'zh-CN',timezoneId:'Asia/Shanghai',viewport:{width:1440,height:960}})
 const errors=[],unknown=[]
-let pub=first.candidate,posts=0,reads=0,rawReads=0,simulateLimit=false
+let pub=first.candidate,posts=0,reads=0,rawReads=0,receiptReads=0,simulateLimit=false
 const example=['github','pat','z'.repeat(26)].join('_')
 const headers={'access-control-allow-origin':'*'}
 try {
@@ -52,8 +52,13 @@ try {
     if(addr===api+'/contents/us3.json' && url.searchParams.get('ref')==='rolling-data') {
       assert.equal(req.headers().accept,'application/vnd.github.raw+json')
       reads++
-      if(simulateLimit)return route.fulfill({status:429,headers,body:'read quota'})
+      if(simulateLimit)return route.fulfill({status:429,headers:{...headers,'retry-after':'480',
+        'access-control-expose-headers':'retry-after'},body:'read quota'})
       return route.fulfill({json:pub,headers})
+    }
+    if(addr===new URL('runs/26700003.json',historyURL).href){
+      receiptReads++
+      return route.fulfill({json:third.candidate,headers})
     }
     if(addr===historyURL) {
       rawReads++
@@ -81,7 +86,7 @@ try {
     page.on('console',m=>{
       if(m.type()==='error'&&!(simulateLimit&&m.text().includes('429')&&m.location().url.startsWith(api+'/contents/us3.json')))errors.push(m.text())
     })
-    await page.clock.setFixedTime(new Date(now))
+    await page.clock.install({time:new Date(now)})
     await page.goto(entry,{waitUntil:'networkidle'})
     await page.locator('.ru[aria-busy=false] .ru-cloud').waitFor()
     assert.equal(await page.locator('#ru-run').isEnabled(),true)
@@ -137,15 +142,32 @@ try {
     await page.locator('.ru-owner details summary').click()
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
     // A transport failure on a fresh visit can still display the dated, marked backup.
+    await page.evaluate(()=>localStorage.removeItem('ef-us3-published-job'))
     simulateLimit=true
     await page.goto(entry,{waitUntil:'networkidle'})
     await page.locator('.ru[aria-busy=false] .ru-cloud').waitFor()
     assert.match(await page.locator('.ru-cloud').innerText(),/公开镜像/)
     assert.ok(rawReads>rawBefore)
     assert.match(await page.locator('.ru-main-table').innerText(),/141\.83/)
+    const beforeReceipt=receiptReads, beforeReads=reads
+    const link=new URL(entry)
+    link.searchParams.set('job','26700003')
+    await page.goto(link.href,{waitUntil:'networkidle'})
+    await page.locator('.ru-cloud-job').waitFor()
+    // This session is still limited. The older raw mirror cannot acknowledge the new job.
+    assert.match(await page.locator('.ru-cloud-job').innerText(),/任务状态暂不可读/)
+    await page.clock.fastForward(97000)
+    await page.locator('.ru[aria-busy=false] .ru-cloud-info a[href$="26700003"]').waitFor()
+    assert.equal(receiptReads,beforeReceipt+1)
+    assert.equal(await page.locator('#ru-current').inputValue(),current)
+    await page.locator('.ru-jump').click()
+    await page.locator('.ru[aria-busy=false] .ru-cloud-info a[href$="26700003"]').waitFor()
+    assert.equal(receiptReads,beforeReceipt+2)
+    assert.equal(reads,beforeReads)
+    assert.match(await page.locator('.ru-main-table').innerText(),/141\.84/)
     simulateLimit=false
     await page.close()
-    console.log('PASS',entry,'sync, stale and incomplete archive rejection, simulated dispatch, cross-desk state and mobile')
+    console.log('PASS',entry,'sync, stale and incomplete archive rejection, simulated dispatch, throttled run recovery, cross-desk state and mobile')
   }
   assert.equal(posts,2)
   assert.deepEqual(unknown,[])

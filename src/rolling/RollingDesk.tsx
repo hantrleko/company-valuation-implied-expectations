@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { tickers, saveText, type Ticker } from '../industry/comparison'
 import Analysis, { HistoryPanel, type Lens, type Translate } from './Analysis'
 import { backup, defaultEntries, merged, readBackup, previousStudy, type Entry } from './history'
 import { compare, scenarios, scenarioIds, supportsScenario, type Scenario } from './study'
 import { eventKey, fetchLatest, importEntries, loadDisk, loadImported, resultFile } from './client'
 import { csvReport, historyCsv } from './output'
-import { loadPublication } from './cloud'
+import { loadPublication, rememberRun } from './cloud'
 import { onPages, protectPublishedHistory, validJob, type PublishedHistory } from './publication'
 import OnlineUpdate from './OnlineUpdate'
 import './desk.css'
@@ -34,10 +34,6 @@ async function readAll(signal:AbortSignal):Promise<Readout> {
   const rows=merged([...defaultEntries,...(server?.entries||[]),...(feed?.entries||[]),...(local.status==='fulfilled'?local.value:[])])
   return {rows,online:!!server,sec:!!server?.secReady,rejected:server?.rejected||0,importError:local.status==='rejected',feed}
 }
-function notifyOtherTabs() {
-  try { const bus=new BroadcastChannel(eventKey);bus.postMessage('reload');bus.close() } catch { /* Reload on the next visit. */ }
-}
-
 export default function RollingDesk({valuation,lang,other,back}:Options) {
   const t:Translate=(zh,en)=>lang==='en'?en:zh
   const [params]=useState(fromURL)
@@ -55,6 +51,11 @@ export default function RollingDesk({valuation,lang,other,back}:Options) {
   const [notice,setNotice]=useState('')
   const [pending,setPending]=useState<Entry[]|null>(null)
   const [reload,setReload]=useState(0)
+  const channel=useRef<BroadcastChannel|null>(null)
+  // Send and receive on the same instance: a second instance also wakes this tab.
+  const notifyOtherTabs=useCallback(()=>{
+    try{channel.current?.postMessage('reload')}catch{ /* Reload on the next visit. */ }
+  },[])
   useEffect(()=>{
     const ac=new AbortController()
     void readAll(ac.signal).then(data=>{
@@ -72,8 +73,9 @@ export default function RollingDesk({valuation,lang,other,back}:Options) {
   useEffect(()=>{
     if(typeof BroadcastChannel==='undefined')return
     const bus=new BroadcastChannel(eventKey)
-    bus.onmessage=()=>setReload(x=>x+1)
-    return ()=>bus.close()
+    channel.current=bus
+    bus.onmessage=e=>{if(e.data==='reload')setReload(x=>x+1)}
+    return ()=>{channel.current=null;bus.close()}
   },[])
   const rows=info?.rows||defaultEntries
   const newest=rows.slice().reverse().find(r=>r.origin!=='import')!
@@ -124,9 +126,10 @@ export default function RollingDesk({valuation,lang,other,back}:Options) {
     setCurrent(row.id);setPrior('');setChoice('default');setError('')
     const note=lang==='en'?(same?'Same inputs, repriced':'New data verified and repriced'):
       (same?'数据未变，已按原始假设复算':'已同步新数据并复算')
+    rememberRun(feed.metadata.job)
     setNotice(note+' · '+row.data.date+' '+(lang==='en'?'vs':'对比')+' '+base.data.date)
     notifyOtherTabs()
-  },[info,lang])
+  },[info,lang,notifyOtherTabs])
   async function refresh() {
     setError('');setNotice('');setBusy(true)
     try {

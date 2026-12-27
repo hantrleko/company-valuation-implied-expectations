@@ -1,12 +1,32 @@
 import { ensure } from '../industry/contract'
-import { historyFile, historyRef, historyURL, onPages, readPublication, upstream, validJob,
+import { historyFile, historyRef, historyURL, onPages, protectPublishedHistory, readPublication, upstream, validJob,
   workflowName, type PublishedHistory } from './publication'
 
 const api='https://api.github.com/repos/'+upstream
 const jobRoot=api+'/actions/runs/'
+const quotaKey='ef-us3-read-reset'
+const receiptKey='ef-us3-published-job'
+let pauseUntil=0
+function retryAt(){
+  try{const v=Number(sessionStorage.getItem(quotaKey))
+    if(Number.isFinite(v)&&v<=Date.now()+3_601_000)pauseUntil=Math.max(pauseUntil,v)
+  }catch{ /* Storage disabled. */ }
+  return pauseUntil
+}
+function checkQuota(r:Response){
+  if(![403,429].includes(r.status)&&r.headers.get('x-ratelimit-remaining')!=='0')return
+  const now=Date.now()
+  const reset=Number(r.headers.get('x-ratelimit-reset'))*1000
+  const after=Number(r.headers.get('retry-after'))*1000
+  pauseUntil=Math.min(now+3_601_000,Math.max(now+60000,now+(after||0),
+    r.headers.get('x-ratelimit-remaining')==='0'?reset||0:0))
+  try{sessionStorage.setItem(quotaKey,String(pauseUntil))}catch{ /* In memory only. */ }
+}
 const defaults:RequestInit={credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'}
 
 async function request(url:string,options:RequestInit,signal?:AbortSignal) {
+  const anonymous=url.startsWith(api+'/')&&options.method!=='POST'
+  if(anonymous&&retryAt()>Date.now())throw Error('Read quota')
   const controller=new AbortController()
   const abort=()=>controller.abort()
   if(signal?.aborted)abort()
@@ -14,6 +34,7 @@ async function request(url:string,options:RequestInit,signal?:AbortSignal) {
   const timer=setTimeout(abort,15000)
   try{
     const r=await fetch(url,{...defaults,...options,signal:controller.signal})
+    if(anonymous)checkQuota(r)
     if(!r.ok)throw Error(String(r.status))
     if(r.status===204)return null
     if(Number(r.headers.get('content-length'))>32_000_000)throw Error('File too large')
@@ -44,7 +65,34 @@ export async function loadPublication(signal?:AbortSignal, mirrorOnly=false):Pro
   }
   const data=await request(historyURL+'?v='+Date.now(),{},signal)
   const checked=await readPublication(data)
+  // A verified run can be newer than the shared mirror, including on a cross-desk jump.
+  if(!mirrorOnly){
+    try{
+      const hint=localStorage.getItem(receiptKey)
+      if(validJob(hint)&&BigInt(hint)>BigInt(checked.metadata.job)){
+        const recent=await readRun(hint,signal)
+        protectPublishedHistory(checked,recent)
+        return {...recent,mirror:true}
+      }
+    }catch{ /* No local hint or the job URL is not yet available. */ }
+  }
   return {...checked,mirror:true}
+}
+
+export async function readRun(job:string,signal?:AbortSignal){
+  ensure(validJob(job))
+  const url=new URL('runs/'+job+'.json',historyURL)
+  const data=await readPublication(await request(url.href,{},signal))
+  ensure(data.metadata.job===job)
+  return data
+}
+
+// This is only a public lookup hint. All data is fetched and verified anew.
+export function rememberRun(id:string){
+  try{
+    const prev=localStorage.getItem(receiptKey)
+    if(validJob(id)&&(!validJob(prev)||BigInt(id)>BigInt(prev)))localStorage.setItem(receiptKey,id)
+  }catch{ /* Storage disabled. */ }
 }
 
 export async function startPublication(credential:string) {

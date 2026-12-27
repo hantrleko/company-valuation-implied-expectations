@@ -87,6 +87,9 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- us3.json
+          # A fresh path can be read even when the mutable raw URL is still cached.
+          # Both names point to the same Git blob and the same deduplicated history.
+          git update-index --add --cacheinfo "100644,$(git rev-parse :us3.json),runs/$GITHUB_RUN_ID.json"
           git commit -m "Verify US3 public filing and closing-price archive (run $GITHUB_RUN_ID)"
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/rolling-data
           echo "Published archive commit $(git rev-parse HEAD)." >> "$GITHUB_STEP_SUMMARY"
