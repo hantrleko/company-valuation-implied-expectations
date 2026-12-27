@@ -1,3 +1,4 @@
+import { quoteSource } from '../industry/quoteSource';
 import { formatCurrency, formatNumber, formatPercent } from './formatters';
 import { ValuationContext } from './valuationContext';
 import { baselineLabel } from './researchData';
@@ -21,7 +22,7 @@ export function workbenchReport(context: ValuationContext, shareUrl?: string, no
 - 折现日期 ${context.valuationDate}${context.researchTime?.time ? `，美东 ${context.researchTime.time}` : ''}，股数及净债务日期 ${baseline.periodEnd}
 - 输入价格 ${money(price.price)} / 股，${shareSource}。交易时点 ${price.observedAt || '未知'}，抓取时间 ${price.fetchedAt || '不适用'}
 - 股数 ${formatNumber(company.sharesOutstanding)} 百万股，拆股口径 ${baseline.shareBasis}，净债务 ${formatNumber(company.netDebt)} USD 百万
-${price.historicalQuote ? `- [历史收盘价来源](${price.historicalQuote.sourceUrl})，原价 ${money(price.historicalQuote.price)}，原股数口径 ${price.historicalQuote.shareBasis}\n` : ''}${shareUrl ? `- [还原模型假设和固定价](${shareUrl})\n` : ''}
+${price.historicalQuote ? `- [历史收盘价来源](${quoteSource(price.historicalQuote.sourceUrl)})，原价 ${money(price.historicalQuote.price)}，原股数口径 ${price.historicalQuote.shareBasis}\n` : ''}${shareUrl ? `- [还原模型假设和固定价](${shareUrl})\n` : ''}
 ${note ? `## 研究者判断\n\n${note}\n` : ''}
 
 ## 估值和隐含预期

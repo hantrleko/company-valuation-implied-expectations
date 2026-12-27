@@ -1,5 +1,7 @@
 # 估值工作台
 
+双击本项目的 [Start-Research.cmd](Start-Research.cmd)，在[公司估值工作台](http://127.0.0.1:43124/company-valuation-implied-expectations/?page=rolling)一键更新 NVDA、AMD、AVGO 的滚动四季、同日收盘价和历史对比。两台共用本机归档。[来源、计算和备份](docs/rolling-study.md)。
+
 运行 `npm run dev` 打开 TSLA、NVDA、AMD 和 AVGO 工作台。在顶部选择财报和研究日，查看当时可用的报告、收盘价和折现结果。最新披露可直接打开 TTM 经营数据、股数等缺口及原始来源。双公司对比支持任意两家已接入公司，也支持使用共同研究日比较各自的完整 TTM。
 
 先试 NVDA、FY2024、研究日 2024-02-21（美东）。收盘时完整 10-K 尚未公开。改到 2024-02-22 可采用原版，改到 2025-02-27 可采用拆股后比较列。其他历史价格可在“数据与证据”导入。旧输入价格、模拟报价和用户情景价格都有独立标签。
@@ -98,7 +100,7 @@
 | **02 全球半导体与AI算力芯片** | • **英伟达 (NVDA)**<br>• **台积电 (TSM)**<br>• **超威半导体 (AMD)**<br>• **博通 (AVGO)**<br>• **阿斯麦 (ASML)** | 等效晶圆出货量 (千片) / 算力芯片出货 (千颗) × 单元 ASP (USD/EUR) | SEC EDGAR (10-K, 10-Q, 20-F, 6-K) |
 
 - **历史数据跨度**：所有 10 家公司均录入 **2023 Q1 至 2025 Q4 连续 12 个季度** + **FY2023、FY2024、FY2025 完整年报（共 15 个审计期）**，并支持阶段 01 在线录入最新季报/TTM业绩快报进行基准覆盖。
-- **全量审计可追溯**：点击表格任一单元格均可打开 [`DisclosureDrawer`](file:///E:/AMP/company-valuation-implied-expectations/src/components/DisclosureDrawer.tsx)，查看官方披露 Accession No.、科目分部与原文引用。
+- **全量审计可追溯**：点击表格任一单元格均可打开 [`DisclosureDrawer`](file:///E:/01_Dev/Finance/company-valuation-implied-expectations/src/components/DisclosureDrawer.tsx)，查看官方披露 Accession No.、科目分部与原文引用。
 
 ---
 
@@ -133,7 +135,7 @@ $$\text{EV} = \sum_{t=1}^{N} \frac{\text{FCFF}_t}{(1+\text{WACC})^t} + \frac{\te
 
 ```bash
 # 进入工程目录
-cd E:\AMP\company-valuation-implied-expectations
+cd E:\01_Dev\Finance\company-valuation-implied-expectations
 
 # 运行自动化算法单元测试 (DCF/MICAP/逆向求根)
 npm test

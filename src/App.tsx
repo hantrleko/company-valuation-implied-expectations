@@ -1,3 +1,4 @@
+import { verifiedCloses } from './industry/verifiedCloses';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChartNoAxesCombined, CircleAlert, Download, FileText, GitCompareArrows, Link, Plus, RotateCcw, Search, SlidersHorizontal, Undo2 } from 'lucide-react';
 import { COMPANIES } from './data/companies';
@@ -23,7 +24,7 @@ import { CommandPaletteModal } from './components/CommandPaletteModal';
 import { DisclosureDrawer } from './components/DisclosureDrawer';
 import { PeerDuelModal } from './components/PeerDuelModal';
 import { PredictionSeed, StructuredLedger } from './components/StructuredLedger';
-import { alignReportedDrivers, applyResearchBaseline, baselineLabel, chooseBaseline, filedHistoryQuotes, fiscalYears, latestQuarterWindow, trailingDataStatus } from './utils/researchData';
+import { alignReportedDrivers, applyResearchBaseline, baselineLabel, chooseBaseline, fiscalYears, latestQuarterWindow, trailingDataStatus } from './utils/researchData';
 import { clockInNewYork, convertSharePrice, HistoricalQuote, marketInstant, ResearchTime } from './utils/researchPrices';
 import { compareResearch, freezeResearch, summarizeResearch } from './utils/researchSnapshots';
 import { loadHistoryQuotes, quotesKey } from './utils/workspaceBackup';
@@ -207,7 +208,7 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [message]);
 
-  const matchingQuote = researchTime && (draft.historicalQuote ?? [...storedQuotes, ...filedHistoryQuotes].find(quote =>
+  const matchingQuote = researchTime && (draft.historicalQuote ?? [...storedQuotes, ...verifiedCloses].find(quote =>
     quote.companyId === company.id && quote.sessionDate === researchTime.date));
   const cutoff = researchTime && marketInstant(researchTime);
   const historicalQuote = matchingQuote && (!cutoff || Date.parse(matchingQuote.observedAt) <= Date.parse(cutoff)) ? matchingQuote : undefined;
@@ -596,6 +597,7 @@ export function App() {
             {baseline && <span>{baselineLabel(baseline)} · 披露 {baseline.availableFrom}</span>}
             <span>{context?.price.observedAt ? `报价时点 ${context.price.observedAt}` : researchTime ? '价格时点未知或使用情景价格' : '财报期末折现'}</span>
           </div>
+          <a className="wb-button wb-button-quiet" href={"?page=rolling&focus="+(company.id==='tsla'?'nvda':company.id)}>三家滚动四季对比</a>
           <button type="button" className="wb-button wb-button-quiet" onClick={() => navigate('evidence', 'sources')}>财报版本与价格</button>
         </div>
         <TrailingDataNotice key={company.id} companyId={company.id} current={baseline} asOf={cutoffTime}

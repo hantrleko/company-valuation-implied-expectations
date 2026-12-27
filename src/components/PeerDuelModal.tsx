@@ -1,3 +1,7 @@
+import { quoteSource } from '../industry/quoteSource';
+import { comparisonAddress } from '../industry/batchTransfer';
+import { facts } from '../industry/contract';
+import { verifiedCloses } from '../industry/verifiedCloses';
 import { useEffect, useMemo, useState } from 'react';
 import { GitCompareArrows, X } from 'lucide-react';
 import { COMPANIES } from '../data/companies';
@@ -5,7 +9,7 @@ import { HISTORICAL_DATA } from '../data/historicalData';
 import type { Company, ForecastInputs, QuarterData } from '../types/financial';
 import { formatCurrency, formatNumber, formatPercent } from '../utils/formatters';
 import type { LiveQuoteItem } from '../utils/liveQuoteService';
-import { applyResearchBaseline, baselineLabel, filedHistoryQuotes, quartersAvailable, selectReportedAnnual, selectTrailingBaseline, trailingDataStatus } from '../utils/researchData';
+import { applyResearchBaseline, baselineLabel, quartersAvailable, selectReportedAnnual, selectTrailingBaseline, trailingDataStatus } from '../utils/researchData';
 import type { ResearchBaseline } from '../utils/researchData';
 import { convertSharePrice, marketInstant } from '../utils/researchPrices';
 import type { HistoricalQuote, ResearchTime } from '../utils/researchPrices';
@@ -151,7 +155,7 @@ export function PeerDuelModal({ activeContext, isOpen, onClose, initialCompanyA,
   }, [isOpen, initialCompanyA.id]);
 
   const quotes = useMemo(() => isOpen && activeContext.researchTime
-    ? [...loadHistoryQuotes(), ...filedHistoryQuotes] : [], [isOpen, activeContext.researchTime]);
+    ? [...loadHistoryQuotes(), ...verifiedCloses] : [], [isOpen, activeContext.researchTime]);
   const profiles = useMemo(() => !isOpen ? [] : [pair.left, pair.right].flatMap(id => {
     const company = COMPANIES.find(item => item.id === id);
     return company ? [peerProfile(company, activeContext, defaultInputsMap[id], quotes, manualPrices[id] ?? '', liveQuotes[id])] : [];
@@ -167,6 +171,12 @@ export function PeerDuelModal({ activeContext, isOpen, onClose, initialCompanyA,
 
   const period = activeContext.baseline.periodKind === 'ttm' ? 'TTM' : `FY${activeContext.baseline.fiscalYear}`;
   const researchTime = activeContext.researchTime;
+  const comparison = typeof window === 'undefined' ? null : comparisonAddress(new URL(window.location.href));
+  const matched = facts.rows.find(row=>row.baselineId===activeContext.baseline.id);
+  const aligned = matched && researchTime?.time;
+  if (comparison && matched && researchTime?.time) {
+    comparison.search = new URLSearchParams({axis:String(matched.axis),date:researchTime.date,time:researchTime.time}).toString();
+  }
   const rows: { label: string; value: (item: PeerProfile) => string }[] = [
     { label: '营业收入（百万美元）', value: item => item.baseline ? formatNumber(item.baseline.fields.totalRevenue.value!) : '缺本期财报' },
     { label: `${period} 营收同比`, value: item => item.revenueGrowth === null ? '缺已核验上期' : formatPercent(item.revenueGrowth) },
@@ -222,7 +232,7 @@ export function PeerDuelModal({ activeContext, isOpen, onClose, initialCompanyA,
           <small>{item.baseline ? baselineLabel(item.baseline) : '缺可用财报'}</small>
           {item.baseline && <small>期间 {item.baseline.periodStart} 至 {item.baseline.periodEnd}</small>}
           {item.price && <small>输入价 {money(item.price.price)} · {sourceLabels[item.price.source]}</small>}
-          {item.price?.historicalQuote && <small><a className="wb-inline-link" href={item.price.historicalQuote.sourceUrl}
+          {item.price?.historicalQuote && <small><a className="wb-inline-link" href={quoteSource(item.price.historicalQuote.sourceUrl)}
             target="_blank" rel="noreferrer">报价来源</a> · {item.price.observedAt}</small>}
         </th>)}</tr></thead>
         <tbody>{rows.map(row => <tr key={row.label}><th scope="row">{row.label}</th>
@@ -231,6 +241,10 @@ export function PeerDuelModal({ activeContext, isOpen, onClose, initialCompanyA,
     </div>
     <p className="wb-muted">相对输入价差以输入价为分母，折价率以基准 DCF 为分母。</p>
     <div className="wb-actions">{profiles.map(item => <button className="wb-button" type="button" key={item.company.id}
-      onClick={() => { onSelectCompanyInLab(item.company); onClose(); }}>打开 {item.company.ticker}</button>)}</div>
+      onClick={() => { onSelectCompanyInLab(item.company); onClose(); }}>打开 {item.company.ticker}</button>)}
+      {comparison && <a className="wb-button" href={comparison.href} target="_blank" rel="noreferrer">
+        {aligned ? '同日比较三家毛利份额' : '新建三家年度比较'} ↗
+      </a>}
+    </div>
   </div>;
 }

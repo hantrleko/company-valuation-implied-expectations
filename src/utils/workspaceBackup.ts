@@ -1,3 +1,5 @@
+import { comparisonKey, linkedSnapshots, readComparisons } from '../industry/batchStorage';
+import { equalRecord } from '../industry/contract';
 import { COMPANIES } from '../data/companies';
 import { previewLedgerImport, readLedgerEntries } from './forecastLedger';
 import { HistoricalQuote, isHistoricalQuote } from './researchPrices';
@@ -11,7 +13,7 @@ export const segmentDraftKey = (companyId: string) => `workbench-segment-draft-$
 export const reportedDriverDraftKey = (companyId: string) => `workbench-reported-draft-${companyId}`;
 const companyKeys = (companyId: string) => [companyWorkspaceKey(companyId), ledgerKey(companyId), ledgerDraftKey(companyId),
   segmentDraftKey(companyId), reportedDriverDraftKey(companyId)];
-const knownKeys = [...COMPANIES.flatMap(company => companyKeys(company.id)), quotesKey];
+const knownKeys = [...COMPANIES.flatMap(company => companyKeys(company.id)), quotesKey, comparisonKey];
 
 export type DriverDrafts = Record<string, { fields: Record<string, string>; price: string }>;
 
@@ -74,7 +76,19 @@ export function previewWorkspaceRestore(raw: string) {
   for (const [key, rawValue] of Object.entries(incoming.records)) {
     const prior = baseline.records[key];
     const company = COMPANIES.find(company => companyKeys(company.id).includes(key));
-    if (key === quotesKey) {
+    if (key === comparisonKey) {
+      const existing = readComparisons(prior);
+      const incomingBatches = readComparisons(rawValue);
+      const add = incomingBatches.filter(batch => {
+        const known = existing.find(x=>x.resultId === batch.resultId);
+        if (!known) return true;
+        if (equalRecord(known,batch)) duplicates++;
+        else conflicts.push('同日研究 ' + batch.resultId);
+        return false;
+      });
+      if (add.length) changes[key] = JSON.stringify([...existing,...add]);
+      additions += add.length;
+    } else if (key === quotesKey) {
       const existing = readQuotes(JSON.parse(prior || '[]'));
       const newQuotes = readQuotes(JSON.parse(rawValue));
       const already = new Map(existing.map(quote => [`${quote.companyId}:${quote.sessionDate}`, quote]));
@@ -123,6 +137,15 @@ export function previewWorkspaceRestore(raw: string) {
       else if (prior === rawValue) duplicates++;
       else conflicts.push(`${company?.ticker ?? ''} ${key.startsWith('structured-ledger') ? '预测草稿' : '分部草稿'}`);
     }
+  }
+  if (changes[comparisonKey]) {
+    const existing = readComparisons(baseline.records[comparisonKey]);
+    const linked = readComparisons(changes[comparisonKey]).slice(existing.length).filter(batch => {
+      try { linkedSnapshots(batch,key=>changes[key] ?? baseline.records[key]); return true; }
+      catch { additions--; conflicts.push('同日研究缺少配套快照 ' + batch.resultId); return false; }
+    });
+    if (linked.length) changes[comparisonKey] = JSON.stringify([...existing,...linked]);
+    else delete changes[comparisonKey];
   }
   return { baseline, changes, additions, duplicates, conflicts };
 }

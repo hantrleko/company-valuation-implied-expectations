@@ -1,0 +1,458 @@
+{
+  "version": "us3-836be9213410362f",
+  "schema": "industry-facts/v1",
+  "pack": "semiconductor-2026-11-30.v2",
+  "poolDigest": "6a6e11d05bf67e478e0999f2b6fe55f69a22bd452ac86821947be4b8d4518890",
+  "model": "research-context-4",
+  "unit": "USD million",
+  "split": {
+    "effectiveDate": "2024-06-10",
+    "ratio": 10,
+    "before": "pre-June-2024-split",
+    "after": "post-June-2024-split",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000113/q1fy25pr.htm"
+  },
+  "cohort": "design-us3-v1",
+  "members": [
+    "nvda",
+    "amd",
+    "avgo"
+  ],
+  "rows": [
+    {
+      "id": "nvda",
+      "cik": "0001045810",
+      "axis": 2022,
+      "fy": 2023,
+      "start": "2022-01-31",
+      "end": "2023-01-29",
+      "baselineId": "nvda-FY2023-0001045810-23-000017",
+      "shareBasis": "pre-June-2024-split",
+      "filed": "2023-02-24",
+      "acceptedAt": "2023-02-24T22:23:43.000Z",
+      "sources": [
+        {
+          "accession": "0001045810-23-000017",
+          "filed": "2023-02-24",
+          "acceptedAt": "2023-02-24T22:23:43.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:Revenues",
+        "costOfGoodsSold": "us-gaap:CostOfRevenue",
+        "capex": null,
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 26974,
+      "cost": 11618,
+      "grossProfit": 15356,
+      "inventory": 5159,
+      "shares": 2466,
+      "netDebt": -2343,
+      "capex": null,
+      "gaps": [
+        "capex"
+      ]
+    },
+    {
+      "id": "nvda",
+      "cik": "0001045810",
+      "axis": 2023,
+      "fy": 2024,
+      "start": "2023-01-30",
+      "end": "2024-01-28",
+      "baselineId": "nvda-FY2024-0001045810-24-000029",
+      "shareBasis": "pre-June-2024-split",
+      "filed": "2024-02-21",
+      "acceptedAt": "2024-02-21T21:36:57.000Z",
+      "sources": [
+        {
+          "accession": "0001045810-24-000029",
+          "filed": "2024-02-21",
+          "acceptedAt": "2024-02-21T21:36:57.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:Revenues",
+        "costOfGoodsSold": "us-gaap:CostOfRevenue",
+        "capex": "us-gaap:PaymentsToAcquireProductiveAssets",
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 60922,
+      "cost": 16621,
+      "grossProfit": 44301,
+      "inventory": 5282,
+      "shares": 2464,
+      "netDebt": -16275,
+      "capex": 1069,
+      "gaps": []
+    },
+    {
+      "id": "nvda",
+      "cik": "0001045810",
+      "axis": 2023,
+      "fy": 2024,
+      "start": "2023-01-30",
+      "end": "2024-01-28",
+      "baselineId": "nvda-FY2024-0001045810-25-000023",
+      "shareBasis": "post-June-2024-split",
+      "filed": "2025-02-26",
+      "acceptedAt": "2025-02-26T21:48:33.000Z",
+      "sources": [
+        {
+          "accession": "0001045810-25-000023",
+          "filed": "2025-02-26",
+          "acceptedAt": "2025-02-26T21:48:33.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:Revenues",
+        "costOfGoodsSold": "us-gaap:CostOfRevenue",
+        "capex": "us-gaap:PaymentsToAcquireProductiveAssets",
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 60922,
+      "cost": 16621,
+      "grossProfit": 44301,
+      "inventory": 5282,
+      "shares": 24643,
+      "netDebt": -16275,
+      "capex": 1069,
+      "gaps": []
+    },
+    {
+      "id": "nvda",
+      "cik": "0001045810",
+      "axis": 2024,
+      "fy": 2025,
+      "start": "2024-01-29",
+      "end": "2025-01-26",
+      "baselineId": "nvda-FY2025-0001045810-25-000023",
+      "shareBasis": "post-June-2024-split",
+      "filed": "2025-02-26",
+      "acceptedAt": "2025-02-26T21:48:33.000Z",
+      "sources": [
+        {
+          "accession": "0001045810-25-000023",
+          "filed": "2025-02-26",
+          "acceptedAt": "2025-02-26T21:48:33.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:Revenues",
+        "costOfGoodsSold": "us-gaap:CostOfRevenue",
+        "capex": "us-gaap:PaymentsToAcquireProductiveAssets",
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 130497,
+      "cost": 32639,
+      "grossProfit": 97858,
+      "inventory": 10080,
+      "shares": 24477,
+      "netDebt": -34747,
+      "capex": 3236,
+      "gaps": []
+    },
+    {
+      "id": "nvda",
+      "cik": "0001045810",
+      "axis": 2025,
+      "fy": 2026,
+      "start": "2025-01-27",
+      "end": "2026-01-25",
+      "baselineId": "nvda-FY2026-0001045810-26-000021",
+      "shareBasis": "post-June-2024-split",
+      "filed": "2026-02-25",
+      "acceptedAt": "2026-02-25T21:42:19.000Z",
+      "sources": [
+        {
+          "accession": "0001045810-26-000021",
+          "filed": "2026-02-25",
+          "acceptedAt": "2026-02-25T21:42:19.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:Revenues",
+        "costOfGoodsSold": "us-gaap:CostOfRevenue",
+        "capex": "us-gaap:PaymentsToAcquireProductiveAssets",
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 215938,
+      "cost": 62475,
+      "grossProfit": 153463,
+      "inventory": 21403,
+      "shares": 24304,
+      "netDebt": -54088,
+      "capex": 6042,
+      "gaps": []
+    },
+    {
+      "id": "amd",
+      "cik": "0000002488",
+      "axis": 2022,
+      "fy": 2022,
+      "start": "2021-12-26",
+      "end": "2022-12-31",
+      "baselineId": "amd-FY2022-0000002488-23-000047",
+      "shareBasis": "as-filed",
+      "filed": "2023-02-27",
+      "acceptedAt": "2023-02-27T21:20:39.000Z",
+      "sources": [
+        {
+          "accession": "0000002488-23-000047",
+          "filed": "2023-02-27",
+          "acceptedAt": "2023-02-27T21:20:39.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248823000047/amd-20221231.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "costOfGoodsSold": "us-gaap:CostOfGoodsAndServicesSold",
+        "capex": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 23601,
+      "cost": 12998,
+      "grossProfit": 10603,
+      "inventory": 3771,
+      "shares": 1612,
+      "netDebt": -3388,
+      "capex": 450,
+      "gaps": []
+    },
+    {
+      "id": "amd",
+      "cik": "0000002488",
+      "axis": 2023,
+      "fy": 2023,
+      "start": "2023-01-01",
+      "end": "2023-12-30",
+      "baselineId": "amd-FY2023-0000002488-24-000012",
+      "shareBasis": "as-filed",
+      "filed": "2024-01-31",
+      "acceptedAt": "2024-01-31T22:16:39.000Z",
+      "sources": [
+        {
+          "accession": "0000002488-24-000012",
+          "filed": "2024-01-31",
+          "acceptedAt": "2024-01-31T22:16:39.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248824000012/amd-20231230.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "costOfGoodsSold": "us-gaap:CostOfGoodsAndServicesSold",
+        "capex": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 22680,
+      "cost": 12220,
+      "grossProfit": 10460,
+      "inventory": 4351,
+      "shares": 1616,
+      "netDebt": -3305,
+      "capex": 546,
+      "gaps": []
+    },
+    {
+      "id": "amd",
+      "cik": "0000002488",
+      "axis": 2024,
+      "fy": 2024,
+      "start": "2023-12-31",
+      "end": "2024-12-28",
+      "baselineId": "amd-FY2024-0000002488-25-000012",
+      "shareBasis": "as-filed",
+      "filed": "2025-02-05",
+      "acceptedAt": "2025-02-05T21:42:57.000Z",
+      "sources": [
+        {
+          "accession": "0000002488-25-000012",
+          "filed": "2025-02-05",
+          "acceptedAt": "2025-02-05T21:42:57.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000012/amd-20241228.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "costOfGoodsSold": "us-gaap:CostOfGoodsAndServicesSold",
+        "capex": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 25785,
+      "cost": 13060,
+      "grossProfit": 12725,
+      "inventory": 5734,
+      "shares": 1622,
+      "netDebt": -3411,
+      "capex": 636,
+      "gaps": []
+    },
+    {
+      "id": "amd",
+      "cik": "0000002488",
+      "axis": 2025,
+      "fy": 2025,
+      "start": "2024-12-29",
+      "end": "2025-12-27",
+      "baselineId": "amd-FY2025-0000002488-26-000018",
+      "shareBasis": "as-filed",
+      "filed": "2026-02-04",
+      "acceptedAt": "2026-02-03T23:14:52.000Z",
+      "sources": [
+        {
+          "accession": "0000002488-26-000018",
+          "filed": "2026-02-04",
+          "acceptedAt": "2026-02-03T23:14:52.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "costOfGoodsSold": "us-gaap:CostOfGoodsAndServicesSold",
+        "capex": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 34639,
+      "cost": 17487,
+      "grossProfit": 17152,
+      "inventory": 7920,
+      "shares": 1630,
+      "netDebt": -7330,
+      "capex": 974,
+      "gaps": []
+    },
+    {
+      "id": "avgo",
+      "cik": "0001730168",
+      "axis": 2023,
+      "fy": 2023,
+      "start": "2022-10-31",
+      "end": "2023-10-29",
+      "baselineId": "avgo-FY2023-0001730168-23-000096",
+      "shareBasis": "pre-July-2024-split",
+      "filed": "2023-12-14",
+      "acceptedAt": "2023-12-14T21:54:05.000Z",
+      "sources": [
+        {
+          "accession": "0001730168-23-000096",
+          "filed": "2023-12-14",
+          "acceptedAt": "2023-12-14T21:54:05.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016823000096/avgo-20231029.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "costOfGoodsSold": "us-gaap:CostOfRevenue",
+        "capex": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 35819,
+      "cost": 11129,
+      "grossProfit": 24690,
+      "inventory": 1898,
+      "shares": 414,
+      "netDebt": 25040,
+      "capex": 452,
+      "gaps": []
+    },
+    {
+      "id": "avgo",
+      "cik": "0001730168",
+      "axis": 2024,
+      "fy": 2024,
+      "start": "2023-10-30",
+      "end": "2024-11-03",
+      "baselineId": "avgo-FY2024-0001730168-24-000139",
+      "shareBasis": "post-July-2024-split",
+      "filed": "2024-12-20",
+      "acceptedAt": "2024-12-20T22:26:46.000Z",
+      "sources": [
+        {
+          "accession": "0001730168-24-000139",
+          "filed": "2024-12-20",
+          "acceptedAt": "2024-12-20T22:26:46.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016824000139/avgo-20241103.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "costOfGoodsSold": "us-gaap:CostOfRevenue",
+        "capex": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 51574,
+      "cost": 19065,
+      "grossProfit": 32509,
+      "inventory": 1760,
+      "shares": 4686,
+      "netDebt": 58218,
+      "capex": 548,
+      "gaps": []
+    },
+    {
+      "id": "avgo",
+      "cik": "0001730168",
+      "axis": 2025,
+      "fy": 2025,
+      "start": "2024-11-04",
+      "end": "2025-11-02",
+      "baselineId": "avgo-FY2025-0001730168-25-000121",
+      "shareBasis": "post-July-2024-split",
+      "filed": "2025-12-18",
+      "acceptedAt": "2025-12-18T21:04:47.000Z",
+      "sources": [
+        {
+          "accession": "0001730168-25-000121",
+          "filed": "2025-12-18",
+          "acceptedAt": "2025-12-18T21:04:47.000Z",
+          "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm"
+        }
+      ],
+      "tags": {
+        "totalRevenue": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "costOfGoodsSold": "us-gaap:CostOfRevenue",
+        "capex": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+        "inventory": "us-gaap:InventoryNet"
+      },
+      "revenue": 63887,
+      "cost": 20593,
+      "grossProfit": 43294,
+      "inventory": 2270,
+      "shares": 4741,
+      "netDebt": 48958,
+      "capex": 623,
+      "gaps": []
+    }
+  ],
+  "issuers": [
+    {
+      "id": "nvda",
+      "ticker": "NVDA",
+      "cik": "0001045810"
+    },
+    {
+      "id": "amd",
+      "ticker": "AMD",
+      "cik": "0000002488"
+    },
+    {
+      "id": "avgo",
+      "ticker": "AVGO",
+      "cik": "0001730168"
+    }
+  ],
+  "unitShares": "million ordinary shares",
+  "grossProfitRule": "totalRevenue - costOfGoodsSold",
+  "quoteDates": [
+    "2024-02-21",
+    "2024-02-22",
+    "2025-02-26",
+    "2025-02-27"
+  ]
+}

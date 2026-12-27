@@ -1,0 +1,755 @@
+[
+  {
+    "schema": "industry-comparison/v2",
+    "request": {
+      "schema": "industry-request/v2",
+      "id": "771831de-9231-4baa-b4d5-70dc63da83b0",
+      "lang": "zh",
+      "focus": "all",
+      "axis": 2024,
+      "date": "2025-02-27",
+      "time": "16:00",
+      "cohort": "design-us3-v1",
+      "pack": "semiconductor-2026-11-30.v2",
+      "version": "us3-836be9213410362f",
+      "tape": "closes-d61073a64d5e7e93",
+      "model": "research-context-4",
+      "members": [
+        "nvda-FY2025-0001045810-25-000023",
+        "amd-FY2024-0000002488-25-000012",
+        "avgo-FY2024-0001730168-24-000139"
+      ]
+    },
+    "resultId": "6e86d3fc-cac9-44f2-b39b-53a2c6930fc0",
+    "createdAt": "2026-12-26T14:18:16.000Z",
+    "unit": "USD million",
+    "mode": "historical-replay",
+    "runs": [
+      {
+        "id": "nvda",
+        "baselineId": "nvda-FY2025-0001045810-25-000023",
+        "snapshotId": null,
+        "input": {
+          "wacc": 0.082,
+          "targetGrossMargin": 0.745,
+          "volumeGrowthYears6to10": 0.1,
+          "terminalGrowthRate": 0.028,
+          "terminalRoic": 0.15,
+          "taxRate": 0.14,
+          "rdRatioOfRevenue": 0.09,
+          "sgaRatioOfRevenue": 0.025,
+          "capexRatioOfRevenue": 0.02,
+          "deltaNwcRatioOfRevenue": 0.02,
+          "depreciationRatioOfRevenue": 0.03,
+          "elapsedYears": 0.08767123287671233
+        },
+        "solver": {
+          "status": "solved",
+          "bounds": [
+            -0.3,
+            1
+          ],
+          "revenueModel": "consolidated"
+        },
+        "basis": {
+          "revenue": 130497,
+          "grossProfit": 97858,
+          "shares": 24477,
+          "netDebt": -34747
+        },
+        "quote": {
+          "companyId": "nvda",
+          "sessionDate": "2025-02-27",
+          "observedAt": "2025-02-27T21:00:00Z",
+          "price": 120.15,
+          "shareBasis": "post-June-2024-split",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/831001/000095010325002803/dp225740_424b2-us2549978.htm"
+        },
+        "quoteOrigin": "filing",
+        "price": 120.15,
+        "shareBasis": "post-June-2024-split",
+        "growth": 0.1807952880859375,
+        "repriced": 120.14744459314612,
+        "residualPerShare": -0.002555406853886666,
+        "path": [
+          {
+            "year": 1,
+            "revenue": 154090.2427093506,
+            "grossProfit": 114797.2308184662
+          },
+          {
+            "year": 2,
+            "revenue": 181949.03253121968,
+            "grossProfit": 135552.02923575867
+          },
+          {
+            "year": 3,
+            "revenue": 214844.56028465918,
+            "grossProfit": 160059.19741207108
+          },
+          {
+            "year": 4,
+            "revenue": 253687.4444550207,
+            "grossProfit": 188997.14611899044
+          },
+          {
+            "year": 5,
+            "revenue": 299552.93905905145,
+            "grossProfit": 223166.93959899334
+          }
+        ]
+      },
+      {
+        "id": "amd",
+        "baselineId": "amd-FY2024-0000002488-25-000012",
+        "snapshotId": null,
+        "input": {
+          "wacc": 0.082,
+          "targetGrossMargin": 0.55,
+          "volumeGrowthYears6to10": 0.08,
+          "terminalGrowthRate": 0.025,
+          "terminalRoic": 0.15,
+          "taxRate": 0.16,
+          "rdRatioOfRevenue": 0.19,
+          "sgaRatioOfRevenue": 0.09,
+          "capexRatioOfRevenue": 0.045,
+          "deltaNwcRatioOfRevenue": 0.02,
+          "depreciationRatioOfRevenue": 0.03,
+          "elapsedYears": 0.16712328767123288
+        },
+        "solver": {
+          "status": "solved",
+          "bounds": [
+            -0.3,
+            1
+          ],
+          "revenueModel": "consolidated"
+        },
+        "basis": {
+          "revenue": 25785,
+          "grossProfit": 12725,
+          "shares": 1622,
+          "netDebt": -3411
+        },
+        "quote": {
+          "companyId": "amd",
+          "sessionDate": "2025-02-27",
+          "observedAt": "2025-02-27T21:00:00Z",
+          "price": 99.51,
+          "shareBasis": "as-filed",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025018660/ea0232631-01_424b2.htm"
+        },
+        "quoteOrigin": "filing",
+        "price": 99.51,
+        "shareBasis": "as-filed",
+        "growth": 0.10746002197265625,
+        "repriced": 99.51070303544897,
+        "residualPerShare": 0.0007030354489643287,
+        "path": [
+          {
+            "year": 1,
+            "revenue": 28555.85666656494,
+            "grossProfit": 15705.72116661072
+          },
+          {
+            "year": 2,
+            "revenue": 31624.469651402032,
+            "grossProfit": 17393.458308271118
+          },
+          {
+            "year": 3,
+            "revenue": 35022.8358550153,
+            "grossProfit": 19262.559720258418
+          },
+          {
+            "year": 4,
+            "revenue": 38786.39056553998,
+            "grossProfit": 21332.51481104699
+          },
+          {
+            "year": 5,
+            "revenue": 42954.37694795293,
+            "grossProfit": 23624.907321374114
+          }
+        ]
+      },
+      {
+        "id": "avgo",
+        "baselineId": "avgo-FY2024-0001730168-24-000139",
+        "snapshotId": null,
+        "input": {
+          "wacc": 0.082,
+          "targetGrossMargin": 0.68,
+          "volumeGrowthYears6to10": 0.07,
+          "terminalGrowthRate": 0.025,
+          "terminalRoic": 0.15,
+          "taxRate": 0.16,
+          "rdRatioOfRevenue": 0.12,
+          "sgaRatioOfRevenue": 0.08,
+          "capexRatioOfRevenue": 0.018,
+          "deltaNwcRatioOfRevenue": 0.015,
+          "depreciationRatioOfRevenue": 0.03,
+          "elapsedYears": 0.3178082191780822
+        },
+        "solver": {
+          "status": "solved",
+          "bounds": [
+            -0.3,
+            1
+          ],
+          "revenueModel": "consolidated"
+        },
+        "basis": {
+          "revenue": 51574,
+          "grossProfit": 32509,
+          "shares": 4686,
+          "netDebt": 58218
+        },
+        "quote": {
+          "companyId": "avgo",
+          "sessionDate": "2025-02-27",
+          "observedAt": "2025-02-27T21:00:00Z",
+          "price": 197.8,
+          "shareBasis": "post-July-2024-split",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025019030/ea0232664-01_424b2.htm"
+        },
+        "quoteOrigin": "filing",
+        "price": 197.8,
+        "shareBasis": "post-July-2024-split",
+        "growth": 0.2451446533203125,
+        "repriced": 197.8000062672718,
+        "residualPerShare": 0.000006267271800197705,
+        "path": [
+          {
+            "year": 1,
+            "revenue": 64217.0903503418,
+            "grossProfit": 43667.621438232425
+          },
+          {
+            "year": 2,
+            "revenue": 79959.56670151553,
+            "grossProfit": 54372.50535703057
+          },
+          {
+            "year": 3,
+            "revenue": 99561.22696020096,
+            "grossProfit": 67701.63433293666
+          },
+          {
+            "year": 4,
+            "revenue": 123968.12942750438,
+            "grossProfit": 84298.32801070299
+          },
+          {
+            "year": 5,
+            "revenue": 154358.2535387776,
+            "grossProfit": 104963.61240636876
+          }
+        ]
+      }
+    ],
+    "blocked": []
+  },
+  {
+    "schema": "industry-comparison/v2",
+    "request": {
+      "schema": "industry-request/v2",
+      "id": "771831de-9231-4baa-b4d5-70dc63da83b1",
+      "lang": "zh",
+      "focus": "all",
+      "axis": 2024,
+      "date": "2025-02-27",
+      "time": "16:00",
+      "cohort": "design-us3-v1",
+      "pack": "semiconductor-2026-11-30.v2",
+      "version": "us3-836be9213410362f",
+      "tape": "closes-d61073a64d5e7e93",
+      "model": "research-context-4",
+      "members": [
+        "nvda-FY2025-0001045810-25-000023",
+        "amd-FY2024-0000002488-25-000012",
+        "avgo-FY2024-0001730168-24-000139"
+      ]
+    },
+    "resultId": "6e86d3fc-cac9-44f2-b39b-53a2c6930fc1",
+    "createdAt": "2026-12-26T14:18:16.000Z",
+    "unit": "USD million",
+    "mode": "historical-replay",
+    "runs": [
+      {
+        "id": "nvda",
+        "baselineId": "nvda-FY2025-0001045810-25-000023",
+        "snapshotId": null,
+        "input": {
+          "wacc": 0.092,
+          "targetGrossMargin": 0.745,
+          "volumeGrowthYears6to10": 0.1,
+          "terminalGrowthRate": 0.028,
+          "terminalRoic": 0.15,
+          "taxRate": 0.14,
+          "rdRatioOfRevenue": 0.09,
+          "sgaRatioOfRevenue": 0.025,
+          "capexRatioOfRevenue": 0.02,
+          "deltaNwcRatioOfRevenue": 0.02,
+          "depreciationRatioOfRevenue": 0.03,
+          "elapsedYears": 0.08767123287671233
+        },
+        "solver": {
+          "status": "solved",
+          "bounds": [
+            -0.3,
+            1
+          ],
+          "revenueModel": "consolidated"
+        },
+        "basis": {
+          "revenue": 130497,
+          "grossProfit": 97858,
+          "shares": 24477,
+          "netDebt": -34747
+        },
+        "quote": {
+          "companyId": "nvda",
+          "sessionDate": "2025-02-27",
+          "observedAt": "2025-02-27T21:00:00Z",
+          "price": 120.15,
+          "shareBasis": "post-June-2024-split",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/831001/000095010325002803/dp225740_424b2-us2549978.htm"
+        },
+        "quoteOrigin": "filing",
+        "price": 120.15,
+        "shareBasis": "post-June-2024-split",
+        "growth": 0.22733154296875,
+        "repriced": 120.14528797177125,
+        "residualPerShare": -0.004712028228752274,
+        "path": [
+          {
+            "year": 1,
+            "revenue": 160163.08436279296,
+            "grossProfit": 119321.49785028075
+          },
+          {
+            "year": 2,
+            "revenue": 196573.20545762073,
+            "grossProfit": 146447.03806592745
+          },
+          {
+            "year": 3,
+            "revenue": 241260.49556061474,
+            "grossProfit": 179739.06919265797
+          },
+          {
+            "year": 4,
+            "revenue": 296106.6162738145,
+            "grossProfit": 220599.4291239918
+          },
+          {
+            "year": 5,
+            "revenue": 363420.9902345963,
+            "grossProfit": 270748.63772477425
+          }
+        ]
+      },
+      {
+        "id": "amd",
+        "baselineId": "amd-FY2024-0000002488-25-000012",
+        "snapshotId": null,
+        "input": {
+          "wacc": 0.092,
+          "targetGrossMargin": 0.55,
+          "volumeGrowthYears6to10": 0.08,
+          "terminalGrowthRate": 0.025,
+          "terminalRoic": 0.15,
+          "taxRate": 0.16,
+          "rdRatioOfRevenue": 0.19,
+          "sgaRatioOfRevenue": 0.09,
+          "capexRatioOfRevenue": 0.045,
+          "deltaNwcRatioOfRevenue": 0.02,
+          "depreciationRatioOfRevenue": 0.03,
+          "elapsedYears": 0.16712328767123288
+        },
+        "solver": {
+          "status": "solved",
+          "bounds": [
+            -0.3,
+            1
+          ],
+          "revenueModel": "consolidated"
+        },
+        "basis": {
+          "revenue": 25785,
+          "grossProfit": 12725,
+          "shares": 1622,
+          "netDebt": -3411
+        },
+        "quote": {
+          "companyId": "amd",
+          "sessionDate": "2025-02-27",
+          "observedAt": "2025-02-27T21:00:00Z",
+          "price": 99.51,
+          "shareBasis": "as-filed",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025018660/ea0232631-01_424b2.htm"
+        },
+        "quoteOrigin": "filing",
+        "price": 99.51,
+        "shareBasis": "as-filed",
+        "growth": 0.149493408203125,
+        "repriced": 99.50597912089721,
+        "residualPerShare": -0.004020879102796471,
+        "path": [
+          {
+            "year": 1,
+            "revenue": 29639.687530517578,
+            "grossProfit": 16301.82814178467
+          },
+          {
+            "year": 2,
+            "revenue": 34070.62543753032,
+            "grossProfit": 18738.843990641675
+          },
+          {
+            "year": 3,
+            "revenue": 39163.95935379881,
+            "grossProfit": 21540.17764458935
+          },
+          {
+            "year": 4,
+            "revenue": 45018.71311632685,
+            "grossProfit": 24760.29221397977
+          },
+          {
+            "year": 5,
+            "revenue": 51748.71397300527,
+            "grossProfit": 28461.7926851529
+          }
+        ]
+      },
+      {
+        "id": "avgo",
+        "baselineId": "avgo-FY2024-0001730168-24-000139",
+        "snapshotId": null,
+        "input": {
+          "wacc": 0.092,
+          "targetGrossMargin": 0.68,
+          "volumeGrowthYears6to10": 0.07,
+          "terminalGrowthRate": 0.025,
+          "terminalRoic": 0.15,
+          "taxRate": 0.16,
+          "rdRatioOfRevenue": 0.12,
+          "sgaRatioOfRevenue": 0.08,
+          "capexRatioOfRevenue": 0.018,
+          "deltaNwcRatioOfRevenue": 0.015,
+          "depreciationRatioOfRevenue": 0.03,
+          "elapsedYears": 0.3178082191780822
+        },
+        "solver": {
+          "status": "solved",
+          "bounds": [
+            -0.3,
+            1
+          ],
+          "revenueModel": "consolidated"
+        },
+        "basis": {
+          "revenue": 51574,
+          "grossProfit": 32509,
+          "shares": 4686,
+          "netDebt": 58218
+        },
+        "quote": {
+          "companyId": "avgo",
+          "sessionDate": "2025-02-27",
+          "observedAt": "2025-02-27T21:00:00Z",
+          "price": 197.8,
+          "shareBasis": "post-July-2024-split",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025019030/ea0232664-01_424b2.htm"
+        },
+        "quoteOrigin": "filing",
+        "price": 197.8,
+        "shareBasis": "post-July-2024-split",
+        "growth": 0.2910858154296876,
+        "repriced": 197.80266188220423,
+        "residualPerShare": 0.0026618822042223655,
+        "path": [
+          {
+            "year": 1,
+            "revenue": 66586.45984497071,
+            "grossProfit": 45278.79269458009
+          },
+          {
+            "year": 2,
+            "revenue": 85968.83380552016,
+            "grossProfit": 58458.80698775371
+          },
+          {
+            "year": 3,
+            "revenue": 110993.14189533929,
+            "grossProfit": 75475.33648883073
+          },
+          {
+            "year": 4,
+            "revenue": 143301.67111104715,
+            "grossProfit": 97445.13635551208
+          },
+          {
+            "year": 5,
+            "revenue": 185014.7548988432,
+            "grossProfit": 125810.03333121339
+          }
+        ]
+      }
+    ],
+    "blocked": []
+  },
+  {
+    "schema": "industry-comparison/v2",
+    "request": {
+      "schema": "industry-request/v2",
+      "id": "771831de-9231-4baa-b4d5-70dc63da83b2",
+      "lang": "zh",
+      "focus": "all",
+      "axis": 2024,
+      "date": "2025-02-27",
+      "time": "16:00",
+      "cohort": "design-us3-v1",
+      "pack": "semiconductor-2026-11-30.v2",
+      "version": "us3-836be9213410362f",
+      "tape": "closes-d61073a64d5e7e93",
+      "model": "research-context-4",
+      "members": [
+        "nvda-FY2025-0001045810-25-000023",
+        "amd-FY2024-0000002488-25-000012",
+        "avgo-FY2024-0001730168-24-000139"
+      ]
+    },
+    "resultId": "6e86d3fc-cac9-44f2-b39b-53a2c6930fc2",
+    "createdAt": "2026-12-26T14:18:16.000Z",
+    "unit": "USD million",
+    "mode": "historical-replay",
+    "runs": [
+      {
+        "id": "nvda",
+        "baselineId": "nvda-FY2025-0001045810-25-000023",
+        "snapshotId": null,
+        "input": {
+          "wacc": 0.102,
+          "targetGrossMargin": 0.745,
+          "volumeGrowthYears6to10": 0.1,
+          "terminalGrowthRate": 0.028,
+          "terminalRoic": 0.15,
+          "taxRate": 0.14,
+          "rdRatioOfRevenue": 0.09,
+          "sgaRatioOfRevenue": 0.025,
+          "capexRatioOfRevenue": 0.02,
+          "deltaNwcRatioOfRevenue": 0.02,
+          "depreciationRatioOfRevenue": 0.03,
+          "elapsedYears": 0.08767123287671233
+        },
+        "solver": {
+          "status": "solved",
+          "bounds": [
+            -0.3,
+            1
+          ],
+          "revenueModel": "consolidated"
+        },
+        "basis": {
+          "revenue": 130497,
+          "grossProfit": 97858,
+          "shares": 24477,
+          "netDebt": -34747
+        },
+        "quote": {
+          "companyId": "nvda",
+          "sessionDate": "2025-02-27",
+          "observedAt": "2025-02-27T21:00:00Z",
+          "price": 120.15,
+          "shareBasis": "post-June-2024-split",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/831001/000095010325002803/dp225740_424b2-us2549978.htm"
+        },
+        "quoteOrigin": "filing",
+        "price": 120.15,
+        "shareBasis": "post-June-2024-split",
+        "growth": 0.269622802734375,
+        "repriced": 120.15025053543427,
+        "residualPerShare": 0.00025053543426167835,
+        "path": [
+          {
+            "year": 1,
+            "revenue": 165681.96688842773,
+            "grossProfit": 123433.06533187866
+          },
+          {
+            "year": 2,
+            "revenue": 210353.60316342954,
+            "grossProfit": 156713.434356755
+          },
+          {
+            "year": 3,
+            "revenue": 267069.7312136279,
+            "grossProfit": 198966.9497541528
+          },
+          {
+            "year": 4,
+            "revenue": 339077.82066896243,
+            "grossProfit": 252612.976398377
+          },
+          {
+            "year": 5,
+            "revenue": 430500.93302279187,
+            "grossProfit": 320723.19510197995
+          }
+        ]
+      },
+      {
+        "id": "amd",
+        "baselineId": "amd-FY2024-0000002488-25-000012",
+        "snapshotId": null,
+        "input": {
+          "wacc": 0.102,
+          "targetGrossMargin": 0.55,
+          "volumeGrowthYears6to10": 0.08,
+          "terminalGrowthRate": 0.025,
+          "terminalRoic": 0.15,
+          "taxRate": 0.16,
+          "rdRatioOfRevenue": 0.19,
+          "sgaRatioOfRevenue": 0.09,
+          "capexRatioOfRevenue": 0.045,
+          "deltaNwcRatioOfRevenue": 0.02,
+          "depreciationRatioOfRevenue": 0.03,
+          "elapsedYears": 0.16712328767123288
+        },
+        "solver": {
+          "status": "solved",
+          "bounds": [
+            -0.3,
+            1
+          ],
+          "revenueModel": "consolidated"
+        },
+        "basis": {
+          "revenue": 25785,
+          "grossProfit": 12725,
+          "shares": 1622,
+          "netDebt": -3411
+        },
+        "quote": {
+          "companyId": "amd",
+          "sessionDate": "2025-02-27",
+          "observedAt": "2025-02-27T21:00:00Z",
+          "price": 99.51,
+          "shareBasis": "as-filed",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025018660/ea0232631-01_424b2.htm"
+        },
+        "quoteOrigin": "filing",
+        "price": 99.51,
+        "shareBasis": "as-filed",
+        "growth": 0.18791656494140624,
+        "repriced": 99.50816109422776,
+        "residualPerShare": -0.0018389057722458801,
+        "path": [
+          {
+            "year": 1,
+            "revenue": 30630.42862701416,
+            "grossProfit": 16846.73574485779
+          },
+          {
+            "year": 2,
+            "revenue": 36386.39355728558,
+            "grossProfit": 20012.51645650707
+          },
+          {
+            "year": 3,
+            "revenue": 43223.9996451768,
+            "grossProfit": 23773.19980484724
+          },
+          {
+            "year": 4,
+            "revenue": 51346.50518152699,
+            "grossProfit": 28240.577849839847
+          },
+          {
+            "year": 5,
+            "revenue": 60995.364056985665,
+            "grossProfit": 33547.45023134212
+          }
+        ]
+      },
+      {
+        "id": "avgo",
+        "baselineId": "avgo-FY2024-0001730168-24-000139",
+        "snapshotId": null,
+        "input": {
+          "wacc": 0.102,
+          "targetGrossMargin": 0.68,
+          "volumeGrowthYears6to10": 0.07,
+          "terminalGrowthRate": 0.025,
+          "terminalRoic": 0.15,
+          "taxRate": 0.16,
+          "rdRatioOfRevenue": 0.12,
+          "sgaRatioOfRevenue": 0.08,
+          "capexRatioOfRevenue": 0.018,
+          "deltaNwcRatioOfRevenue": 0.015,
+          "depreciationRatioOfRevenue": 0.03,
+          "elapsedYears": 0.3178082191780822
+        },
+        "solver": {
+          "status": "solved",
+          "bounds": [
+            -0.3,
+            1
+          ],
+          "revenueModel": "consolidated"
+        },
+        "basis": {
+          "revenue": 51574,
+          "grossProfit": 32509,
+          "shares": 4686,
+          "netDebt": 58218
+        },
+        "quote": {
+          "companyId": "avgo",
+          "sessionDate": "2025-02-27",
+          "observedAt": "2025-02-27T21:00:00Z",
+          "price": 197.8,
+          "shareBasis": "post-July-2024-split",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025019030/ea0232664-01_424b2.htm"
+        },
+        "quoteOrigin": "filing",
+        "price": 197.8,
+        "shareBasis": "post-July-2024-split",
+        "growth": 0.3329010009765624,
+        "repriced": 197.79231843529624,
+        "residualPerShare": -0.007681564703773347,
+        "path": [
+          {
+            "year": 1,
+            "revenue": 68743.03622436523,
+            "grossProfit": 46745.26463256836
+          },
+          {
+            "year": 2,
+            "revenue": 91627.66179362452,
+            "grossProfit": 62306.81001966468
+          },
+          {
+            "year": 3,
+            "revenue": 122130.60212186405,
+            "grossProfit": 83048.80944286757
+          },
+          {
+            "year": 4,
+            "revenue": 162788.00181810287,
+            "grossProfit": 110695.84123630996
+          },
+          {
+            "year": 5,
+            "revenue": 216980.2905703238,
+            "grossProfit": 147546.5975878202
+          }
+        ]
+      }
+    ],
+    "blocked": []
+  }
+]

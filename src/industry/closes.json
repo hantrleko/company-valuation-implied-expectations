@@ -1,0 +1,88 @@
+{
+  "version": "closes-d61073a64d5e7e93",
+  "currency": "USD",
+  "quotes": [
+    {
+      "companyId": "nvda",
+      "sessionDate": "2024-02-21",
+      "observedAt": "2024-02-21T21:00:00Z",
+      "price": 674.72,
+      "shareBasis": "pre-June-2024-split",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1114446/000111444624000963/tc8807719i_0fwp.htm"
+    },
+    {
+      "companyId": "nvda",
+      "sessionDate": "2024-02-22",
+      "observedAt": "2024-02-22T21:00:00Z",
+      "price": 785.38,
+      "shareBasis": "pre-June-2024-split",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/831001/000095010324002741/dp207322_424b2-us2473244d.htm"
+    },
+    {
+      "companyId": "nvda",
+      "sessionDate": "2025-02-26",
+      "observedAt": "2025-02-26T21:00:00Z",
+      "price": 131.28,
+      "shareBasis": "post-June-2024-split",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025018789/ea0232640-01_424b2.htm"
+    },
+    {
+      "companyId": "nvda",
+      "sessionDate": "2025-02-27",
+      "observedAt": "2025-02-27T21:00:00Z",
+      "price": 120.15,
+      "shareBasis": "post-June-2024-split",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/831001/000095010325002803/dp225740_424b2-us2549978.htm"
+    },
+    {
+      "companyId": "amd",
+      "sessionDate": "2026-11-20",
+      "observedAt": "2026-11-20T21:00:00Z",
+      "price": 424.39,
+      "shareBasis": "as-filed",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000119312526472370/d171551ds3asr.htm"
+    },
+    {
+      "companyId": "amd",
+      "sessionDate": "2025-02-27",
+      "observedAt": "2025-02-27T21:00:00Z",
+      "price": 99.51,
+      "shareBasis": "as-filed",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025018660/ea0232631-01_424b2.htm"
+    },
+    {
+      "companyId": "avgo",
+      "sessionDate": "2025-02-27",
+      "observedAt": "2025-02-27T21:00:00Z",
+      "price": 197.8,
+      "shareBasis": "post-July-2024-split",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025019030/ea0232664-01_424b2.htm"
+    }
+  ],
+  "splits": [
+    {
+      "id": "nvda",
+      "split": {
+        "effectiveDate": "2024-06-10",
+        "ratio": 10,
+        "before": "pre-June-2024-split",
+        "after": "post-June-2024-split",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000113/q1fy25pr.htm"
+      }
+    },
+    {
+      "id": "amd",
+      "split": null
+    },
+    {
+      "id": "avgo",
+      "split": {
+        "effectiveDate": "2024-07-15",
+        "ratio": 10,
+        "before": "pre-July-2024-split",
+        "after": "post-July-2024-split",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016824000077/avgo-20240612.htm"
+      }
+    }
+  ]
+}

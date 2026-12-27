@@ -1,0 +1,6 @@
+.wb-roll-frame{width:min(1160px,100% - 50px);margin:auto}
+.wb-rolling main{padding-block:22px 45px}
+.wb-rolling .wb-mark{font-weight:700;font-size:13px;letter-spacing:.03em}
+.wb-rolling .wb-brand-name{margin:0}
+@media(max-width:690px){.wb-roll-frame{width:calc(100% - 26px)}.wb-rolling .wb-toolbar{gap:10px;min-height:61px}.wb-rolling main{padding-block:14px}}
+@media print{.wb-rolling.workbench{background:white;color:#121212;color-scheme:light}.wb-rolling .wb-header{display:none}.wb-rolling .wb-roll-frame{width:100%}}

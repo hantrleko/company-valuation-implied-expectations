@@ -1,5 +1,6 @@
 import baselines from '../data/pilotBaselines.json';
 import { Company, ForecastInputs, QuarterData } from '../types/financial';
+import { yearsFromPeriodEnd } from '../rolling/projection';
 import { calculateBaseDCF, calculateForwardDCF, SIMULATION_CONFIG, solveBracketed } from './dcfSolver';
 import { borrowingBridge, type ResearchBaseline } from './researchData';
 import { dateInNewYork, HistoricalQuote, ResearchTime } from './researchPrices';
@@ -72,25 +73,7 @@ export function estimateWithBasis(basis: ValuationBasis, inputs: ForecastInputs)
   return calculateForwardDCF(basis.deliveries, basis.asp, basis.revenue, inputs, basis.netDebt, basis.shares, basis.price);
 }
 
-export function yearsFromPeriodEnd(periodEnd: string, valuationDate: string) {
-  const base = new Date(periodEnd);
-  const target = Date.parse(valuationDate);
-  if (!Number.isFinite(target) || target < base.getTime()) throw new Error('研究日应晚于财报期末。');
-  const anniversary = (year: number) => {
-    const boundary = new Date(base);
-    boundary.setUTCFullYear(base.getUTCFullYear() + year);
-    if (boundary.getUTCMonth() !== base.getUTCMonth()) boundary.setUTCDate(0);
-    return boundary.getTime();
-  };
-  for (let year = 1; year <= 10; year++) {
-    const end = anniversary(year);
-    if (target < end) {
-      const start = anniversary(year - 1);
-      return year - 1 + (target - start) / (end - start);
-    }
-  }
-  throw new Error('研究日超出这份财报的十年预测期。');
-}
+export { yearsFromPeriodEnd } from '../rolling/projection';
 
 function solveForPrice(basis: ValuationBasis, inputs: ForecastInputs, kind: 'growth' | 'margin', bounds: [number, number]) {
   const [low, high] = bounds;

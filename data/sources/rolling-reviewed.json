@@ -1,0 +1,26 @@
+{
+  "da7d1dd9853586dc7645891be3e9834ba712a660755a67428c474fcfb8084e06": {
+    "id": "nvda",
+    "end": "2026-10-25",
+    "filed": "2026-12-09",
+    "acceptedAt": "2026-12-09T21:41:29Z",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+    "index": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/0001045810-26-000101-index.html"
+  },
+  "f60c7d974da0f80ac16d1c2f4e657a91ef2b43fd5b865452bb411ede61aa2897": {
+    "id": "amd",
+    "end": "2026-09-26",
+    "filed": "2026-11-04",
+    "acceptedAt": "2026-11-03T23:00:17Z",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm",
+    "index": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/0000002488-26-000191-index.htm"
+  },
+  "6259a4843fe8156e48b8f74e848c402de4c06bc427f7b24d1d1d9db7a7a93aa0": {
+    "id": "avgo",
+    "end": "2026-11-01",
+    "filed": "2026-12-16",
+    "acceptedAt": "2026-12-16T21:55:54Z",
+    "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm",
+    "index": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/0001730168-26-000094-index.htm"
+  }
+}

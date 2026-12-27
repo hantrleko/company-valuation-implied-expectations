@@ -1,3 +1,4 @@
+import { quoteSource } from '../industry/quoteSource';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, CircleAlert, X } from 'lucide-react';
 import { FY2025_EXPANSION } from '../data/raw/fy2025Expansion';
@@ -202,7 +203,7 @@ export function WorkbenchEvidence({ context, baseQuarter, filter, onFilter }: {
           <dt className="text-slate-400">交易时点</dt><dd>{observedAt || '未知'}{rawObservedAt && !observedAt && <small className="block break-all text-slate-400">服务商原值 {rawObservedAt}，时区待核验</small>}</dd>
           <dt className="text-slate-400">获取时间</dt><dd className="break-all">{source === 'live' ? fetchedAt : '不适用'}</dd>
           <dt className="text-slate-400">报价时效</dt><dd>{freshness}</dd>
-          {historicalQuote && <><dt className="text-slate-400">收盘价原件</dt><dd><a className="wb-inline-link" href={historicalQuote.sourceUrl}
+          {historicalQuote && <><dt className="text-slate-400">收盘价原件</dt><dd><a className="wb-inline-link" href={quoteSource(historicalQuote.sourceUrl)}
             target="_blank" rel="noreferrer">查看报价</a> · {historicalQuote.shareBasis}</dd></>}
           <dt className="text-slate-400">模型版本</dt><dd>{context.modelVersion}</dd>
         </dl>

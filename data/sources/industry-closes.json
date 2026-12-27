@@ -1,0 +1,18 @@
+[
+  {
+    "companyId": "amd",
+    "sessionDate": "2025-02-27",
+    "observedAt": "2025-02-27T21:00:00Z",
+    "price": 99.51,
+    "shareBasis": "as-filed",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025018660/ea0232631-01_424b2.htm"
+  },
+  {
+    "companyId": "avgo",
+    "sessionDate": "2025-02-27",
+    "observedAt": "2025-02-27T21:00:00Z",
+    "price": 197.8,
+    "shareBasis": "post-July-2024-split",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000121390025019030/ea0232664-01_424b2.htm"
+  }
+]

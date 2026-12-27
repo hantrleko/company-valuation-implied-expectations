@@ -152,7 +152,8 @@ try {
 
   await page.clock.setFixedTime(new Date('2026-11-30T17:00:00Z'));
   await page.getByRole('button', { name: '创建预测', exact: true }).first().press('Enter');
-  await page.getByLabel('预测指标', { exact: true }).waitFor();
+  // The input is visible before the React effect attaches the selected valuation.
+  await page.getByRole('button', { name: '查看草稿关联估值', exact: true }).waitFor();
   assert.equal(await page.getByLabel('预测指标', { exact: true }).inputValue(), '营业收入');
   await page.getByLabel('预测下限', { exact: true }).fill('90');
   await page.getByLabel('预测上限', { exact: true }).fill('110');

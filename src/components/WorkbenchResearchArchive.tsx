@@ -111,7 +111,7 @@ export function WorkspaceBackup({ onRestored }: { onRestored: () => void }) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setError('');
-      setNotice('已导出两家公司工作区。');
+      setNotice('已导出工作区及同日研究记录。');
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : '工作区导出失败。');
     }
@@ -125,8 +125,8 @@ export function WorkspaceBackup({ onRestored }: { onRestored: () => void }) {
       setError(failure instanceof Error ? failure.message : '工作区预览失败。');
     }
   }
-  return <section className="wb-surface wb-workspace-backup" aria-label="两家公司工作区备份">
-    <div className="wb-section-top"><div><h2>工作区备份</h2><p className="wb-muted">包含两家公司场景、原报告、草稿、预测和本地历史价格。</p></div>
+  return <section className="wb-surface wb-workspace-backup" aria-label="公司估值工作区备份">
+    <div className="wb-section-top"><div><h2>工作区备份</h2><p className="wb-muted">包含各公司场景、原报告、草稿、预测、历史价格及同日研究关联。利润池的研究笔记需在利润池另存。</p></div>
       <div className="wb-actions">
         <button className="wb-button" onClick={exportAll}>导出工作区</button>
         <label className="wb-button wb-file-button">导入工作区

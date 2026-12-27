@@ -1,0 +1,35 @@
+{
+  "version": "next-us3-20250227-v1",
+  "date": "2025-02-27",
+  "axis": 2024,
+  "unit": "USD million",
+  "releases": [
+    {
+      "id": "nvda",
+      "period": "FY2026 Q1",
+      "end": "2025-04-27",
+      "released": "2025-05-28",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000115/q1fy26pr.htm",
+      "revenue": 44062,
+      "grossProfit": 26668
+    },
+    {
+      "id": "amd",
+      "period": "FY2025 Q1",
+      "end": "2025-03-29",
+      "released": "2025-05-06",
+      "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000045/q12025991.htm",
+      "revenue": 7438,
+      "grossProfit": 3736
+    },
+    {
+      "id": "avgo",
+      "period": "FY2025 Q1",
+      "end": "2025-02-02",
+      "released": "2025-03-06",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000009/avgo-02022025x8kxex99.htm",
+      "revenue": 14916,
+      "grossProfit": 10145
+    }
+  ]
+}
