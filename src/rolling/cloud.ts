@@ -26,18 +26,25 @@ async function request(url:string,options:RequestInit,signal?:AbortSignal) {
   }
 }
 
-// Use the public ref, not the mutable Pages bundle. A new URL avoids the raw CDN's five-minute cache
-// when a maintainer has just published a result. No runner or GitHub credentials on read requests.
-export async function loadPublication(signal?:AbortSignal):Promise<PublishedHistory>{
-  let value:unknown
-  try{
-    value=await request(historyURL+'?v='+Date.now(),{},signal)
-  }catch{
-    if(signal?.aborted)throw Error('Cancelled')
-    value=await request(api+'/contents/'+historyFile+'?ref='+historyRef+'&v='+Date.now(),
-      {headers:{Accept:'application/vnd.github.raw+json'}},signal)
+// A changing query string does not reliably invalidate GitHub's raw branch CDN.
+// Ask the contents API on page load, on explicit sync and after a successful job.
+// While the job is still running, only poll the public mirror to conserve the read quota.
+export async function loadPublication(signal?:AbortSignal, mirrorOnly=false):Promise<PublishedHistory>{
+  if(!mirrorOnly){
+    let data:unknown
+    try {
+      data=await request(api+'/contents/'+historyFile+'?ref='+historyRef+'&v='+Date.now(),
+        {headers:{Accept:'application/vnd.github.raw+json'}},signal)
+    }catch(e){
+      if(signal?.aborted)throw Error('Cancelled')
+      if(e instanceof SyntaxError || (e instanceof Error&&e.message==='File too large'))throw e
+    }
+    // A malformed or inconsistent primary archive must not be silently replaced by older data.
+    if(data!==undefined)return readPublication(data)
   }
-  return readPublication(value)
+  const data=await request(historyURL+'?v='+Date.now(),{},signal)
+  const checked=await readPublication(data)
+  return {...checked,mirror:true}
 }
 
 export async function startPublication(credential:string) {

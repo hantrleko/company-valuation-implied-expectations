@@ -26,7 +26,7 @@ const types={'.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.j
 const browser=await chromium.launch({headless:true,executablePath:process.env.WORKBENCH_CHROMIUM || (existsSync(chrome)?chrome:undefined)})
 const context=await browser.newContext({locale:'zh-CN',timezoneId:'Asia/Shanghai',viewport:{width:1440,height:960}})
 const errors=[],unknown=[]
-let pub=first.candidate,posts=0,rawReads=0
+let pub=first.candidate,posts=0,reads=0,rawReads=0,simulateLimit=false
 const example=['github','pat','z'.repeat(26)].join('_')
 const headers={'access-control-allow-origin':'*'}
 try {
@@ -49,9 +49,15 @@ try {
       }
       return route.fulfill({status:200,body:await readFile(target),contentType:types[extname(target)]||'application/octet-stream'})
     }
+    if(addr===api+'/contents/us3.json' && url.searchParams.get('ref')==='rolling-data') {
+      assert.equal(req.headers().accept,'application/vnd.github.raw+json')
+      reads++
+      if(simulateLimit)return route.fulfill({status:429,headers,body:'read quota'})
+      return route.fulfill({json:pub,headers})
+    }
     if(addr===historyURL) {
       rawReads++
-      return route.fulfill({json:pub,headers})
+      return route.fulfill({json:first.candidate,headers})
     }
     if(addr===dispatch&&req.method()==='POST'){
       assert.equal(req.headers().authorization,'Bearer '+example)
@@ -67,11 +73,14 @@ try {
     return route.abort()
   })
   for(const entry of [pool,value]){
+    const rawBefore=rawReads
     pub=first.candidate
     const page=await context.newPage()
     page.setDefaultTimeout(9000)
     page.on('pageerror',e=>errors.push(e.message))
-    page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+    page.on('console',m=>{
+      if(m.type()==='error'&&!(simulateLimit&&m.text().includes('429')&&m.location().url.startsWith(api+'/contents/us3.json')))errors.push(m.text())
+    })
     await page.clock.setFixedTime(new Date(now))
     await page.goto(entry,{waitUntil:'networkidle'})
     await page.locator('.ru[aria-busy=false] .ru-cloud').waitFor()
@@ -79,6 +88,8 @@ try {
     assert.match(await page.locator('.ru-cloud-info').innerText(),/2026-12-24/)
     assert.equal(await page.locator('.ru-main-table tbody tr').count(),3)
     assert.match(await page.locator('.ru-main-table').innerText(),/141\.83/)
+    // A stale mirror must not hide a newer source revision fetched by manual sync.
+    assert.equal(rawReads,rawBefore)
     pub=second.candidate
     await page.locator('#ru-run').click()
     await page.waitForFunction(()=>document.querySelector('#ru-current').value!=='reviewed')
@@ -92,10 +103,10 @@ try {
     const broken=structuredClone(second.candidate)
     broken.records[0].packet.members.pop()
     pub=broken
-    const before=rawReads
+    const before=reads
     await page.locator('#ru-run').click()
     await page.locator('.ru[aria-busy=false]').waitFor()
-    assert.ok(rawReads>before)
+    assert.ok(reads>before)
     assert.equal(await page.locator('#ru-current').inputValue(),current)
     pub=second.candidate
     await page.locator('#ru-run').click()
@@ -106,6 +117,7 @@ try {
     await box.fill(example)
     await page.locator('.ru-auth button').click()
     await page.locator('.ru-cloud-info a[href$="26700003"]').waitFor()
+    assert.equal(rawReads,rawBefore)
     assert.equal(await box.inputValue(),'')
     assert.ok(!await page.evaluate(v=>[location.href,document.documentElement.innerHTML,JSON.stringify(localStorage),
       JSON.stringify(sessionStorage),JSON.stringify(history.state)].some(x=>x.includes(v)),example))
@@ -124,6 +136,14 @@ try {
     await page.locator('.ru-owner > summary').click()
     await page.locator('.ru-owner details summary').click()
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+    // A transport failure on a fresh visit can still display the dated, marked backup.
+    simulateLimit=true
+    await page.goto(entry,{waitUntil:'networkidle'})
+    await page.locator('.ru[aria-busy=false] .ru-cloud').waitFor()
+    assert.match(await page.locator('.ru-cloud').innerText(),/公开镜像/)
+    assert.ok(rawReads>rawBefore)
+    assert.match(await page.locator('.ru-main-table').innerText(),/141\.83/)
+    simulateLimit=false
     await page.close()
     console.log('PASS',entry,'sync, stale and incomplete archive rejection, simulated dispatch, cross-desk state and mobile')
   }

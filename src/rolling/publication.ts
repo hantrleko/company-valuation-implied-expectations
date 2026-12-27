@@ -24,7 +24,7 @@ export type Publication={
   current:string
   records:Stored[]
 }
-export type PublishedHistory={metadata:Omit<Publication,'records'>;entries:Entry[]}
+export type PublishedHistory={metadata:Omit<Publication,'records'>;entries:Entry[];mirror?:boolean}
 
 // Reject a malformed or partial feed as a unit. Never trust server-supplied calculated fields.
 export async function readPublication(input:unknown, now=Date.now()):Promise<PublishedHistory> {

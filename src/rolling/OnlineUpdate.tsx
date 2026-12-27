@@ -15,7 +15,8 @@ const msg=(error:unknown)=>error instanceof Error?error.message:'GitHub Actions'
 export default function OnlineUpdate({t,feed,disabled,job,setJob,apply}:Props) {
   const input=useRef<HTMLInputElement>(null)
   const [starting,setStarting]=useState(false)
-  const [failure,setFailure]=useState('')
+  const [issue,setIssue]=useState<{message:string;feed:Props['feed']}|null>(null)
+  const failure=issue?.feed===feed ? issue.message : ''
   const [state,setState]=useState<'queued'|'running'|'success'|'unknown'>('queued')
   const active=validJob(job)
   const last=feed?.entries[feed.entries.length-1]
@@ -40,7 +41,7 @@ export default function OnlineUpdate({t,feed,disabled,job,setJob,apply}:Props) {
     let status:Awaited<ReturnType<typeof inspectJob>>='unknown'
     function finish(message:string){
       if(signal.aborted)return
-      setFailure(message)
+      setIssue(message?{message,feed}:null)
       setJob('')
     }
     async function check(){
@@ -53,7 +54,7 @@ export default function OnlineUpdate({t,feed,disabled,job,setJob,apply}:Props) {
           return
         }
         setState(status)
-        const result=await loadPublication(signal)
+        const result=await loadPublication(signal,status!=='success')
         if(signal.aborted)return
         if(result.metadata.job===job || (status==='success'&&BigInt(result.metadata.job)>BigInt(job))) {
           try{apply(result)}catch{finish('线上归档未通过校验，保留原版本。 / Archive verification failed.');return}
@@ -71,19 +72,19 @@ export default function OnlineUpdate({t,feed,disabled,job,setJob,apply}:Props) {
     }
     void check()
     return ()=>{controller.abort();window.clearTimeout(timer)}
-  },[active,job,apply,setJob])
+  },[active,job,apply,setJob,feed])
 
   async function dispatch() {
     if(!input.current||disabledNow||submitting.current)return
     submitting.current=true
     const credential=input.current.value.trim()
     input.current.value=''
-    setFailure('');setStarting(true)
+    setIssue(null);setStarting(true)
     try{
       const id=await startPublication(credential)
       setState('queued')
       setJob(id)
-    }catch(e){setFailure(msg(e))}
+    }catch(e){setIssue({message:msg(e),feed})}
     finally{setStarting(false);submitting.current=false}
   }
   return <div className="ru-cloud" id={jobMount}>
@@ -93,6 +94,7 @@ export default function OnlineUpdate({t,feed,disabled,job,setJob,apply}:Props) {
           t('云端归档暂不可用，保留已有研究。可重试同步。','Online history unavailable. Earlier results retained. Retry sync.')}</span>
       {feed&&<a href={runURL(feed.metadata.job)} target="_blank" rel="noopener noreferrer">{t('核验记录','Check log')} ↗</a>}
     </div>
+    {feed?.mirror&&<p className="ru-caption" role="status">{t('已读取公开镜像，最近发布可能有几分钟延迟。请核对上方时间。','Using the public mirror. Publication can lag by several minutes. Check the time above.')}</p>}
     {stale&&<p className="ru-warn" role="status">{t('最近计划收盘日','Latest scheduled close')} {target} · {t('还没有这一天的核验记录。','No verified record for this session yet.')}</p>}
     {active&&<div className="ru-cloud-job" role="status">
       <span>{state==='success'?t('取数已完成，等待归档同步…','Fetching published archive…'):
